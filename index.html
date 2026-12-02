@@ -175,8 +175,25 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 .count{font-size:18px}
 .count b{font-family:"Chakra Petch";font-size:clamp(36px,5vw,60px);color:var(--gold);margin-right:8px}
 #lb{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-@media(min-width:1100px){#lb{grid-template-rows:repeat(10,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:24px}}
-#lb li{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto auto auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:clamp(17px,1.7vw,24px)}
+@media(min-width:1000px){.bgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.bgrid{display:grid;gap:24px;align-items:start}
+.tots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tots div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.tots b{display:block;font-family:"Chakra Petch";font-size:clamp(24px,2.6vw,36px);color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tots span{color:var(--dim);font-size:14px}
+.awards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.aw{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:8px;padding:10px 14px}
+.aw h3{font-size:clamp(17px,1.6vw,21px);color:var(--green)}
+.aw .cosa{margin:2px 0 6px;font-size:13px;color:var(--dim)}
+.aw .chi{margin:0;font-weight:800;font-size:clamp(17px,1.6vw,22px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aw .val{margin:0;font-size:14px;color:var(--gold)}
+.aw.none{border-left-color:var(--line);opacity:.6}
+.aw.none .chi{font-weight:400;color:var(--dim)}
+#lb li .lv{color:var(--dim);font-size:.75em;white-space:nowrap}
+.console{max-width:720px;display:grid;gap:16px}
+.console h1{font-size:clamp(32px,4vw,48px);color:var(--green)}
+.console .big{font-size:20px;margin:0 0 8px}.console .big b{color:var(--gold);font-size:30px}
+#lb li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto auto auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:clamp(17px,1.7vw,24px)}
 #lb li .p{font-family:"Chakra Petch";font-weight:700;color:var(--dim)}
 #lb li .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lb li .pt{color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -192,7 +209,7 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 .admin label{font-size:13px;color:var(--dim)}
 .danger{background:var(--red);color:#1a0402;margin-top:12px}
 .empty{color:var(--dim);font-size:20px;padding:30px 0}
-@media(max-width:600px){#lb li{grid-template-columns:2em minmax(0,1fr) auto;font-size:17px}#lb li .tm{display:none}.money b{font-size:17px}}
+@media(max-width:600px){#lb li{grid-template-columns:2em minmax(0,1fr) auto;font-size:17px}#lb li .tm,#lb li .lv{display:none}.awards,.tots{grid-template-columns:1fr}.money b{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script src="config.js"></script>
@@ -223,7 +240,7 @@ const PREZZO=50,ENERGIA=1,BLOCCO=2,URTO=10,AIUTO=5;
 let S=null,hudTimer=null,keyHandler=null,lbUnsub=null;
 document.addEventListener('keydown',e=>{if(keyHandler)keyHandler(e)});
 function clearScreen(){keyHandler=null;if(lbUnsub){lbUnsub();lbUnsub=null}if(S)S.running=false}
-function route(){clearScreen();if(location.hash==='#classifica')showBoard();else showHome()}
+function route(){clearScreen();if(location.hash==='#classifica')showBoard();else if(location.hash==='#console')showConsole();else showHome()}
 window.addEventListener('hashchange',route);
 function hudOn(){hud.hidden=false;updHud();clearInterval(hudTimer);hudTimer=setInterval(updHud,500)}
 function hudOff(){hud.hidden=true;clearInterval(hudTimer)}
@@ -269,7 +286,7 @@ function showHome(){
       <g id="hbot" transform="translate(20 230)"><g id="hface" transform="rotate(90 50 50)"><g>${ROBOT.replace('<svg viewBox="0 0 100 100" aria-hidden="true">','').replace('</svg>','')}</g></g></g>
     </svg></div>
   </section>`;
-  $('#f').onsubmit=e=>{e.preventDefault();const n=$('#nome').value.trim().slice(0,18);if(!n)return;S={nome:n,start:0,totale:0,liv:0,urti:0,fatti:0,fast:false};showBoot()};
+  $('#f').onsubmit=e=>{e.preventDefault();const n=$('#nome').value.trim().slice(0,18);if(!n)return;S={nome:n,start:0,totale:0,liv:0,urti:0,fatti:0,fast:false,blocchi:0,azioni:0,aiuti:0,esec:0};showBoot()};
   $('#nome').focus();
   animaRobot();
 }
@@ -508,7 +525,7 @@ function level(i){
   $('#clr').onclick=()=>{if(S.running)return;st.prog=[];st.target='main';render();reset(false);fb('')};
   $('#fast').onclick=()=>{S.fast=!S.fast;$('#fast').setAttribute('aria-pressed',S.fast);$('#fast').classList.toggle('on',!!S.fast)};
   if(S.fast){$('#fast').setAttribute('aria-pressed','true');$('#fast').classList.add('on')}
-  $('#hintB').onclick=()=>{if(st.aiuti<L.hints.length){fb(L.hints[st.aiuti],'hint');st.aiuti++}else fb('Hai già usato tutti i suggerimenti: chiedi al tuo tutor!','hint')};
+  $('#hintB').onclick=()=>{if(st.aiuti<L.hints.length){fb(L.hints[st.aiuti],'hint');st.aiuti++;S.aiuti++}else fb('Hai già usato tutti i suggerimenti: chiedi al tuo tutor!','hint')};
 
   const lock=on=>[...document.querySelectorAll('#pal button,#undo,#clr,#run,#hintB')].forEach(b=>b.disabled=on);
   const hl=b=>{document.querySelectorAll('.pb.run').forEach(e=>e.classList.remove('run'));const el=document.querySelector(`[data-bid="${b.id}"]`);if(el)el.classList.add('run');return el};
@@ -517,7 +534,7 @@ function level(i){
   $('#run').onclick=async()=>{
     if(S.running)return;
     if(!st.prog.length){fb('Il programma è vuoto: aggiungi qualche blocco!','bad');return}
-    S.running=true;lock(true);
+    S.running=true;S.esec++;lock(true);
     reset(!!L.rand);fb(L.rand?'I pacchi hanno cambiato posto! Il robot sta eseguendo il programma...':'Il robot sta eseguendo il programma...','');await wait(350);
     let azioni=0,esito=null,errEl=null;
     const exec=async list=>{
@@ -559,7 +576,7 @@ function level(i){
 
   function done(azioni){
     const n=count(st.prog),ric=PREZZO*PK.length,cE=azioni*ENERGIA,cB=n*BLOCCO,cU=st.urti*URTO,cA=st.aiuti*AIUTO;
-    const utile=ric-cE-cB-cU-cA;S.totale+=utile;S.fatti=i+1;S.liv=i+1;updHud();
+    const utile=ric-cE-cB-cU-cA;S.totale+=utile;S.fatti=i+1;S.blocchi+=n;S.azioni+=azioni;S.liv=i+1;updHud();
     const js=JSON.stringify(st.prog),usaLoop=js.includes('"t":"L"')||js.includes('"t":"W"');
     const o=document.createElement('div');o.className='win';
     const last=i===LV.length-1;
@@ -584,7 +601,7 @@ const URL_C=String(window.CLASSIFICA_URL||'').trim();
 async function leggiClassifica(){
   const r=await withTimeout(fetch(URL_C+(URL_C.includes('?')?'&':'?')+'t='+Date.now()),10000);
   const j=await r.json();
-  return (j.risultati||[]).filter(x=>x&&x.nome!==''&&x.nome!=null).map(x=>({nome:String(x.nome),punti:Number(x.punti)||0,tempo:Number(x.tempo)||0}))
+  return (j.risultati||[]).filter(x=>x&&x.nome!==''&&x.nome!=null).map(x=>({nome:String(x.nome),punti:+x.punti||0,tempo:+x.tempo||0,urti:+x.urti||0,blocchi:+x.blocchi||0,azioni:+x.azioni||0,aiuti:+x.aiuti||0,livelli:+x.livelli||0,esec:+x.esec||0}))
     .sort((a,b)=>b.punti-a.punti||a.tempo-b.tempo);
 }
 async function inviaRisultato(r){
@@ -597,7 +614,7 @@ async function inviaRisultato(r){
 async function showEnd(){
   hudOff();clearScreen();
   const tempo=Math.round((Date.now()-S.start)/1000);
-  const r={nome:S.nome,punti:S.totale,tempo,urti:S.urti};
+  const r={nome:S.nome,punti:S.totale,tempo,urti:S.urti,blocchi:S.blocchi,azioni:S.azioni,aiuti:S.aiuti,livelli:S.fatti||0,esec:S.esec};
   const oggi=new Date().toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
   main.innerHTML=`<section class="end"><div class="cert">
       <p class="lbl">Attestato di</p><h1>Programmatore di robot</h1>
@@ -622,30 +639,96 @@ async function showEnd(){
 
 /* ---------- CLASSIFICA ---------- */
 let lastList=[];
+const PACCHI_CUM=[0,1,2,3,5,7,9];
 function renderLB(){
   const ol=$('#lb');if(!ol)return;
-  $('#lbN').textContent=lastList.length;ol.textContent='';
-  if(!lastList.length){const p=document.createElement('p');p.className='empty';p.textContent='Ancora nessun tecnico. Il primo che consegna tutti gli ordini apparirà qui.';ol.appendChild(p);return}
-  lastList.slice(0,20).forEach((r,i)=>{
+  const L=lastList;
+  $('#lbN').textContent=L.length;ol.textContent='';
+  if(!L.length){const p=document.createElement('p');p.className='empty';p.textContent='Ancora nessun tecnico. Il primo che consegna gli ordini apparirà qui.';ol.appendChild(p)}
+  L.slice(0,12).forEach((r,i)=>{
     const li=document.createElement('li');if(i<3)li.className='r'+(i+1);
     const c=(cls,t)=>{const s=document.createElement('span');s.className=cls;s.textContent=t;li.appendChild(s)};
-    c('p',(i+1)+'°');c('nm',r.nome);c('pt',eur(r.punti));c('tm',fmt(r.tempo||0));c('x','');
+    c('p',(i+1)+'°');c('nm',r.nome);c('lv',r.livelli?r.livelli+'/6':'');c('pt',eur(r.punti));c('tm',fmt(r.tempo||0));
     ol.appendChild(li);
   });
-  if(lastList.length>20){const p=document.createElement('p');p.className='dim';p.textContent='e altri '+(lastList.length-20)+' tecnici';ol.appendChild(p)}
+  if(L.length>12){const p=document.createElement('p');p.className='dim';p.textContent='e altri '+(L.length-12)+' tecnici';ol.appendChild(p)}
+  renderStats();
+}
+function renderStats(){
+  const box=$('#stats');if(!box)return;
+  const L=lastList,sum=k=>L.reduce((n,r)=>n+(r[k]||0),0);
+  const tot=[['Blocchi usati in tutto',sum('blocchi')],['Pacchi consegnati',L.reduce((n,r)=>n+PACCHI_CUM[Math.min(6,r.livelli||0)],0)],['Urti contro scaffali',sum('urti')],['Guadagno di tutti',eur(sum('punti'))]];
+  const conLiv=L.filter(r=>r.livelli>0);
+  const best=(arr,score,min)=>{let w=null,ws=null;for(const r of arr){const s=score(r);if(s==null||(min!=null&&s<min))continue;if(ws===null||s>ws||(s===ws&&r.punti>w.punti)){w=r;ws=s}}return w?[w,ws]:null};
+  const premi=[
+    ['Il Minimalista','meno blocchi per livello',best(conLiv,r=>-(r.blocchi/r.livelli)),v=>(-v).toFixed(1).replace('.',',')+' blocchi a livello'],
+    ['Lo Scrittore di romanzi','più blocchi per livello',best(conLiv,r=>r.blocchi/r.livelli),v=>v.toFixed(1).replace('.',',')+' blocchi a livello'],
+    ['Il Demolitore','più urti contro scaffali e coni',best(L,r=>r.urti,1),v=>v+(v===1?' urto':' urti')],
+    ['Il Fulmine','meno tempo per livello',best(conLiv,r=>-(r.tempo/r.livelli)),v=>fmt(-v)+' a livello'],
+    ['Il Testardo','ha premuto Esegui più volte',best(L,r=>r.esec,1),v=>v+' esecuzioni'],
+    ['Telefona a casa','più suggerimenti chiesti',best(L,r=>r.aiuti,1),v=>v+(v===1?' suggerimento':' suggerimenti')],
+    ['Il Mangia-batterie','robot che ha consumato più energia',best(L,r=>r.azioni,1),v=>v+' azioni'],
+    ['Pilota perfetto','più livelli senza mai urtare',best(L.filter(r=>!r.urti),r=>r.livelli,1),v=>v+(v===1?' livello':' livelli')+', 0 urti']
+  ];
+  box.textContent='';
+  const t=document.createElement('div');t.className='tots';
+  tot.forEach(([l,v])=>{const d=document.createElement('div');const b=document.createElement('b');b.textContent=v;const s=document.createElement('span');s.textContent=l;d.append(b,s);t.appendChild(d)});
+  box.appendChild(t);
+  const g=document.createElement('div');g.className='awards';
+  premi.forEach(([titolo,cosa,w,f])=>{
+    const d=document.createElement('div');d.className='aw'+(w?'':' none');
+    const h=document.createElement('h3');h.textContent=titolo;
+    const c=document.createElement('p');c.className='cosa';c.textContent=cosa;
+    const n=document.createElement('p');n.className='chi';n.textContent=w?w[0].nome:'nessuno, per ora';
+    const v=document.createElement('p');v.className='val';v.textContent=w?f(w[1]):'';
+    d.append(h,c,n,v);g.appendChild(d);
+  });
+  box.appendChild(g);
 }
 function showBoard(){
   hudOff();S=null;
   main.innerHTML=`<section class="board"><header><h1>Classifica<br>Robot e Magazzini</h1><p class="count"><b id="lbN">0</b>tecnici hanno riprogrammato il robot</p></header>
-    <ol id="lb"></ol><p id="lbState" class="dim" aria-live="polite"></p>
-    <p class="dim" style="margin-top:24px">Si aggiorna da sola ogni 5 secondi. Per azzerarla o correggere un nome, modifica le righe nel foglio Google.</p>
-    <p><a href="#">Torna al gioco</a></p></section>`;
+    <div class="bgrid"><div><ol id="lb"></ol><p id="lbState" class="dim" aria-live="polite"></p></div><div id="stats"></div></div>
+    <p class="dim" style="margin-top:24px">Si aggiorna da sola ogni 5 secondi. <a href="#">Torna al gioco</a></p></section>`;
   const st=$('#lbState');
   if(!URL_C){st.textContent='Classifica non ancora collegata: inserisci l\'indirizzo dell\'Apps Script nel file config.js.';return}
   st.textContent='Collegamento alla classifica...';
   let ok=false;
   const load=async()=>{try{lastList=await leggiClassifica();ok=true;st.textContent='';renderLB()}catch(e){st.textContent=ok?'Connessione persa, riprovo...':'La classifica non risponde: controlla la connessione.'}};
-  load();const id=setInterval(load,5000);lbUnsub=()=>clearInterval(id);
+  renderStats();load();const id=setInterval(load,5000);lbUnsub=()=>clearInterval(id);
+}
+
+/* ---------- CONSOLE DOCENTE ---------- */
+async function postJSON(o){const r=await withTimeout(fetch(URL_C,{method:'POST',body:JSON.stringify(o)}),20000);return r.json()}
+function showConsole(){
+  hudOff();S=null;
+  main.innerHTML=`<section class="console"><h1>Console docente</h1>
+    <form id="pf" class="card"><label for="pw" class="lbl">Password</label><div class="row"><input id="pw" type="password" autocomplete="current-password" required><button>Entra</button></div><p id="pmsg" class="fb" aria-live="polite"></p></form>
+    <div id="cx" hidden>
+      <div class="card"><p class="lbl">Classifica attuale</p><p class="big"><b id="cN">…</b> tecnici registrati</p>
+        <p class="dim" style="margin:0">Azzerando, i risultati non si perdono: vengono spostati nel foglio <b>Archivio</b> del foglio Google, con il nome del gruppo.</p></div>
+      <form id="zf" class="card"><label for="grp" class="lbl">Nome del gruppo che ha appena giocato (facoltativo)</label>
+        <input id="grp" maxlength="40" placeholder="Es. 3ª B Media Todi, 2 dicembre"><div class="row" style="margin-top:12px"><button class="danger" id="zb">Archivia e azzera la classifica</button></div>
+        <p id="zmsg" class="fb" aria-live="polite"></p></form>
+      <p><a href="#classifica">Apri la classifica</a> · <a href="#">Torna al gioco</a></p>
+    </div></section>`;
+  let pw='';
+  const conta=async()=>{try{const l=await leggiClassifica();$('#cN').textContent=l.length}catch(e){$('#cN').textContent='?'}};
+  if(!URL_C){$('#pmsg').textContent='Classifica non collegata: manca l\'indirizzo in config.js.';return}
+  $('#pw').focus();
+  $('#pf').onsubmit=async e=>{e.preventDefault();const m=$('#pmsg');m.className='fb';m.textContent='Verifico...';
+    try{const j=await postJSON({azione:'verifica',password:$('#pw').value});
+      if(j.ok){pw=$('#pw').value;$('#pf').hidden=true;$('#cx').hidden=false;conta()}else{m.className='fb bad';m.textContent='Password sbagliata.'}}
+    catch(err){m.className='fb bad';m.textContent='Non riesco a contattare il foglio Google. Controlla la connessione e che lo script sia aggiornato.'}};
+  let armed=false;
+  $('#zf').onsubmit=async e=>{e.preventDefault();const b=$('#zb'),m=$('#zmsg');
+    if(!armed){armed=true;b.textContent='Sicuro? Clicca ancora per azzerare';setTimeout(()=>{armed=false;if(b.isConnected)b.textContent='Archivia e azzera la classifica'},5000);return}
+    armed=false;b.disabled=true;b.textContent='Azzero...';
+    try{const j=await postJSON({azione:'azzera',password:pw,gruppo:$('#grp').value});
+      if(j.ok){m.className='fb good';m.textContent=j.archiviati?`Fatto: ${j.archiviati} risultati spostati in Archivio. La classifica riparte da zero.`:'La classifica era già vuota.';$('#grp').value='';conta()}
+      else{m.className='fb bad';m.textContent='Operazione rifiutata: password non valida.'}}
+    catch(err){m.className='fb bad';m.textContent='Errore di collegamento: riprova tra poco.'}
+    b.disabled=false;b.textContent='Archivia e azzera la classifica'};
 }
 
 route();
