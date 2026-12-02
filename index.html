@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Robot e Magazzini</title>
+<meta name="description" content="Gioco di orientamento dell'indirizzo SIA dell'IIS Ciuffelli-Einaudi di Todi: programma a blocchi il robot di un magazzino tenendo d'occhio costi e guadagni.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: gioco per ragazzi delle medie a un open day
+   IDEA il pannello di controllo del robot di un magazzino logistico: si entra dal terminale, poi si programma a blocchi
+   PICTURE la pianta del magazzino a griglia con scaffali, pacchi, zona spedizione e il robot che si muove
+   COLOUR terminale nero-verde; blocchi a colori pieni come Scratch; oro per i soldi
+   TYPE Chakra Petch + JetBrains Mono
+   LAYOUT magazzino a sinistra, blocchi e programma a destra; su telefono magazzino sopra */
+:root{color-scheme:dark;--bg:#06120d;--panel:#0b1d15;--panel2:#10291e;--line:#1f4433;--ink:#dff7e8;--dim:#93b9a4;--green:#3dff8f;--gold:#f0c040;--red:#ff5a4f;
+--bA:#3b82f6;--bS:#9b5de5;--bD:#c06ff0;--bR:#f08a24;--bC:#22b36b;--bL:#e8b923}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow-x:clip}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);z-index:60}
+h1,h2,h3{font-family:"Chakra Petch",sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+button{font:600 16px "JetBrains Mono",monospace;background:var(--green);color:#03140b;border:0;border-radius:6px;padding:12px 20px;cursor:pointer;min-height:44px}
+button:hover{filter:brightness(1.12)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default;filter:none}
+button.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+input{font:16px "JetBrains Mono",monospace;background:#03100a;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:11px 12px;width:100%}
+a{color:var(--green)}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
+.dim{color:var(--dim)}
+.lbl{color:var(--dim);font-size:13px;margin:0 0 4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row input{flex:1 1 200px}
+#hud{position:sticky;top:0;z-index:20;background:#04100b;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding-block:10px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+#hud b{color:var(--green)}
+#hud .t{font-variant-numeric:tabular-nums;white-space:nowrap}
+#hud .m b{color:var(--gold)}
+.segs{display:flex;gap:5px}
+.segs i{width:34px;height:10px;border-radius:2px;background:var(--line)}
+.segs i.done{background:var(--green)}.segs i.on{background:var(--gold)}
+/* home */
+.home{display:grid;gap:28px;align-items:center;padding-top:20px}
+@media(min-width:900px){.home{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.home h1{font-size:clamp(40px,6vw,72px);color:var(--green);text-shadow:0 0 18px rgba(61,255,143,.35)}
+.home h1 span{color:var(--gold);display:block}
+.home .story{font-size:17px;max-width:60ch}
+.eco{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:6px;font-size:17px}
+.eco li{display:flex;align-items:center;gap:12px}
+.eco b{display:inline-grid;place-items:center;min-width:52px;padding:4px 8px;border-radius:6px;font-size:18px;border:1px solid currentColor;background:#03100a}
+.scene{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#041009;aspect-ratio:2/1.2}
+.scene svg{display:block;width:100%;height:100%}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+
+/* boot */
+.boot{display:grid;gap:16px}
+@media(min-width:900px){.boot{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
+.term{background:#020a06;border:1px solid var(--line);border-radius:10px;padding:16px;height:min(52vh,430px);overflow:auto}
+.term pre{margin:0;font:14px/1.45 "JetBrains Mono",monospace;color:var(--green);white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 0 6px rgba(61,255,143,.45)}
+.fasi{list-style:none;padding:0;margin:6px 0 4px;display:grid;gap:6px;font-size:15px}
+.fasi li{color:#4d7a63}.fasi li::before{content:"[ ] "}
+.fasi li.on{color:var(--gold)}.fasi li.on::before{content:"[»] "}
+.fasi li.ok{color:var(--green)}.fasi li.ok::before{content:"[✓] "}
+.bar{height:16px;border:1px solid var(--green);border-radius:3px;margin:14px 0 8px;overflow:hidden}
+.bar div{height:100%;background:var(--green);width:0;transition:width .12s}
+.press{font-size:20px;font-family:"Chakra Petch";color:var(--gold)}
+.granted{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(2,10,6,.9);text-align:center;padding:16px}
+.granted p{font-family:"Chakra Petch";font-weight:700;font-size:clamp(46px,9vw,120px);line-height:1;color:var(--green);margin:0 0 30px;text-shadow:0 0 30px rgba(61,255,143,.7);animation:blink .55s steps(2) 5}
+@keyframes blink{50%{opacity:.15}}
+/* brief */
+.brief{display:grid;gap:24px}
+@media(min-width:900px){.brief{grid-template-columns:1.1fr 1fr}}
+.prices{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.prices li{display:flex;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.prices b{white-space:nowrap}
+.plus{color:var(--green)}.minus{color:var(--red)}
+/* level */
+.ph{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}
+.ph h2{font-size:clamp(26px,3.4vw,40px);color:var(--green)}
+.ph h2 .num{color:var(--gold);margin-right:10px}
+.ph .intro{max-width:70ch;margin:6px 0 0}
+.game{display:grid;gap:18px}
+@media(min-width:900px){.game{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.wh{position:relative;display:grid;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#0d2219}
+.cell{aspect-ratio:1;border:1px solid #163527;position:relative}
+.shelf{background:#173a63;border-color:#0f2a49}
+.shelf::before,.shelf::after{content:"";position:absolute;left:8%;right:8%;height:12%;background:#2d6aa8;border-radius:2px}
+.shelf::before{top:24%}.shelf::after{top:60%}
+.dock{background:repeating-linear-gradient(45deg,#e8b923 0 8px,#1a1608 8px 16px)}
+.dock span{position:absolute;inset:18%;background:#1a1608;color:var(--gold);display:grid;place-items:center;font:800 clamp(8px,1.1vw,12px) "JetBrains Mono",monospace;border-radius:4px;text-align:center}
+.pk{position:absolute;width:var(--cw);height:var(--ch);display:grid;place-items:center;transition:opacity .25s,transform .25s}
+.pk svg{width:56%;height:56%}
+.pk.gone{opacity:0;transform:scale(.3) translateY(-20px)}
+.bot{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);transition:transform .32s ease-in-out;z-index:3}
+.bot svg{width:100%;height:100%;transition:transform .32s ease-in-out}
+.bot.crash svg{animation:crash .4s}
+@keyframes crash{25%{filter:drop-shadow(0 0 10px #ff5a4f)}50%{translate:4px 0}75%{translate:-4px 0}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--dim);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.money div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.money b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.money span{font-size:13px;color:var(--dim)}
+.pal{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.blk{border-radius:8px;color:#fff;font-weight:800;font-size:15px;padding:10px 14px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.tA{background:var(--bA)}.tS{background:var(--bS)}.tD{background:var(--bD)}.tR{background:var(--bR)}.tC{background:var(--bC)}.tL{background:var(--bL);color:#1d1500;text-shadow:none}
+.prog{background:#020a06;border:2px dashed var(--line);border-radius:10px;padding:10px;min-height:220px;max-height:min(56vh,480px);overflow:auto;cursor:pointer}
+.prog.tgt,.loop>.inner.tgt{border-color:var(--gold);border-style:solid}
+.prog .start{display:inline-block;background:#1c4a33;color:var(--green);border-radius:8px 8px 8px 0;padding:6px 12px;font-weight:800;font-size:14px;margin-bottom:6px}
+.list{display:flex;flex-direction:column;gap:5px}
+.pb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 14px;cursor:default}
+.pb .x{background:rgba(0,0,0,.28);color:#fff;min-height:30px;padding:2px 10px;font-size:14px;border-radius:5px}
+.pb.run{outline:3px solid #fff;outline-offset:1px;filter:brightness(1.25)}
+.pb.bad{outline:3px solid var(--red)}
+.loop{border-radius:8px;background:var(--bL);padding:0 0 10px 0;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.loop>.pb{color:#1d1500;text-shadow:none}
+.loop .cnt{display:inline-flex;align-items:center;gap:4px;margin:0 6px}
+.loop .cnt button{background:#1d1500;color:var(--bL);min-height:30px;width:30px;padding:0;font-size:18px}
+.loop .cnt b{background:#fff;color:#1d1500;border-radius:5px;padding:2px 9px}
+.inner{margin:0 0 0 18px;background:#06120d;border:2px dashed #6b5a14;border-radius:0 0 0 8px;padding:6px;min-height:46px;cursor:pointer}
+.inner .empty{color:#8a7a3a;font-size:13px;padding:6px}
+.where{font-size:14px;color:var(--gold);margin:8px 0 0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.ctl .go{background:var(--green);flex:1 1 160px;font-size:18px}
+.ctl .sec{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.fb{min-height:1.6em;font-size:16px;margin:12px 0 0}
+.fb.bad{color:var(--red)}.fb.hint{color:var(--gold)}.fb.good{color:var(--green)}
+.win{position:fixed;inset:0;background:rgba(2,10,6,.86);display:grid;place-items:center;z-index:40;padding:16px;overflow:auto}
+.winbox{background:var(--panel);border:2px solid var(--green);border-radius:14px;padding:26px;max-width:560px;width:100%;box-shadow:0 0 40px rgba(61,255,143,.25)}
+.winbox .ok{font-family:"Chakra Petch";font-weight:700;font-size:30px;color:var(--green);margin:0 0 12px}
+.ce{width:100%;border-collapse:collapse;font-size:16px;margin-bottom:12px}
+.ce td{padding:6px 0;border-bottom:1px solid var(--line)}
+.ce td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ce tr.tot td{border:0;font-weight:800;font-size:20px;padding-top:10px}
+.winbox p{font-size:16px}
+/* end */
+.end{display:grid;gap:24px;align-items:start}
+@media(min-width:900px){.end{grid-template-columns:1.2fr 1fr}}
+.cert{border:3px double var(--gold);border-radius:14px;padding:clamp(20px,4vw,40px);background:radial-gradient(circle at 80% 0,#1b3a28,var(--panel) 60%)}
+.cert h1{font-size:clamp(36px,5.5vw,60px);color:var(--gold)}
+.cert .who{font-family:"Chakra Petch";font-size:clamp(30px,4.5vw,48px);color:var(--green);margin:16px 0 4px;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0}
+.stats div{background:#03100a;border:1px solid var(--line);border-radius:8px;padding:10px}
+.stats b{display:block;font-size:clamp(22px,3.2vw,34px);color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats span{color:var(--dim);font-size:13px}
+.sig{color:var(--dim);font-size:13px;margin:0}
+.rank{font-family:"Chakra Petch";font-size:24px;color:var(--gold);margin:0 0 16px}
+/* board */
+.board header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:20px}
+.board h1{font-size:clamp(34px,5vw,60px);color:var(--green)}
+.count{font-size:18px}
+.count b{font-family:"Chakra Petch";font-size:clamp(36px,5vw,60px);color:var(--gold);margin-right:8px}
+#lb{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+@media(min-width:1100px){#lb{grid-template-rows:repeat(10,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:24px}}
+#lb li{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto auto auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:clamp(17px,1.7vw,24px)}
+#lb li .p{font-family:"Chakra Petch";font-weight:700;color:var(--dim)}
+#lb li .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lb li .pt{color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+#lb li .tm{color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+#lb li.r1{border-color:var(--gold);background:#2a2410}
+#lb li.r1 .p,#lb li.r1 .nm{color:var(--gold)}
+#lb li.r2 .p,#lb li.r3 .p{color:var(--ink)}
+#lb li .del{background:transparent;color:var(--red);border:1px solid var(--red);padding:2px 10px;min-height:32px;font-size:14px}
+.admin{margin-top:24px}
+.admin summary{cursor:pointer;color:var(--dim)}
+.admin form{display:grid;gap:10px;margin-top:12px}
+@media(min-width:700px){.admin form{grid-template-columns:2fr 1fr 1fr auto;align-items:end}}
+.admin label{font-size:13px;color:var(--dim)}
+.danger{background:var(--red);color:#1a0402;margin-top:12px}
+.empty{color:var(--dim);font-size:20px;padding:30px 0}
+@media(max-width:600px){#lb li{grid-template-columns:2em minmax(0,1fr) auto;font-size:17px}#lb li .tm{display:none}.money b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+
+<div id="hud" class="wrap" hidden>
+  <span>TECNICO <b id="hName"></b></span>
+  <span class="segs" id="segs" aria-label="Livelli superati"><i></i><i></i><i></i></span>
+  <span class="t">TEMPO <b id="hTime">0:00</b></span>
+  <span class="t m">GUADAGNO <b id="hPts">0 €</b></span>
+</div>
+<main id="main" class="wrap"></main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const main=$('#main'),hud=$('#hud');
+const fmt=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const eur=n=>(n<0?'−':'')+Math.abs(n)+' €';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),ms))]);
+
+const PREZZO=50,ENERGIA=1,BLOCCO=2,URTO=10,AIUTO=5;
+let S=null,hudTimer=null,keyHandler=null,lbUnsub=null;
+document.addEventListener('keydown',e=>{if(keyHandler)keyHandler(e)});
+function clearScreen(){keyHandler=null;if(lbUnsub){lbUnsub();lbUnsub=null}if(S)S.running=false}
+function route(){clearScreen();if(location.hash==='#classifica')showBoard();else showHome()}
+window.addEventListener('hashchange',route);
+function hudOn(){hud.hidden=false;updHud();clearInterval(hudTimer);hudTimer=setInterval(updHud,500)}
+function hudOff(){hud.hidden=true;clearInterval(hudTimer)}
+function updHud(){
+  if(!S)return;
+  $('#hName').textContent=S.nome;
+  $('#hTime').textContent=fmt(S.start?(Date.now()-S.start)/1000:0);
+  $('#hPts').textContent=eur(S.totale);
+  [...$('#segs').children].forEach((el,i)=>{el.className=i<S.liv?'done':(i===S.liv?'on':'')});
+}
+
+/* robot disegnato verso l'alto (Nord) */
+const ROBOT=`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="16" y="22" width="68" height="62" rx="14" fill="#e9eef0" stroke="#0b1d15" stroke-width="4"/><rect x="8" y="34" width="10" height="38" rx="4" fill="#3a4a44"/><rect x="82" y="34" width="10" height="38" rx="4" fill="#3a4a44"/><rect x="26" y="30" width="48" height="24" rx="8" fill="#0b1d15"/><circle cx="40" cy="42" r="6" fill="#3dff8f"/><circle cx="60" cy="42" r="6" fill="#3dff8f"/><rect x="34" y="62" width="32" height="12" rx="3" fill="#f0c040"/><path d="M50 4 L64 20 H36Z" fill="#f08a24" stroke="#0b1d15" stroke-width="3"/></svg>`;
+const BOX=`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="6" width="34" height="30" rx="3" fill="#c98a4b" stroke="#5c3a17" stroke-width="2.5"/><rect x="16" y="6" width="8" height="30" fill="#e7c08a"/><path d="M3 15 H37" stroke="#5c3a17" stroke-width="2"/></svg>`;
+
+/* ---------- HOME ---------- */
+function showHome(){
+  hudOff();S=null;
+  let shelves='';for(let i=0;i<4;i++)shelves+=`<g transform="translate(${60+i*130} 70)"><rect width="80" height="150" fill="#173a63"/><rect x="6" y="30" width="68" height="8" fill="#2d6aa8"/><rect x="6" y="80" width="68" height="8" fill="#2d6aa8"/><rect x="6" y="130" width="68" height="8" fill="#2d6aa8"/><rect x="14" y="8" width="24" height="22" fill="#c98a4b"/><rect x="44" y="58" width="22" height="22" fill="#c98a4b"/><rect x="12" y="108" width="28" height="22" fill="#c98a4b"/></g>`;
+  main.innerHTML=`<section class="home">
+    <div>
+      <h1>ROBOT E<span>MAGAZZINI</span></h1>
+      <p class="story">Il magazzino di <b>Todi Logistics</b> spedisce pacchi in tutta Italia, ma un fulmine ha fritto la memoria del robot. Tu sei il tecnico: entra nel suo computer e programma di nuovo il percorso con i blocchi.</p>
+      <ul class="eco"><li><b class="plus">+€</b>ogni pacco consegnato è un guadagno</li><li><b class="minus">−€</b>ogni passo è un costo</li><li><b class="minus">−€</b>ogni errore è un costo</li></ul>
+      <form id="f" class="card">
+        <label for="nome" class="lbl">Il tuo nome da tecnico (basta il nome o un soprannome)</label>
+        <div class="row"><input id="nome" maxlength="18" autocomplete="off" required placeholder="Es. Giulia"><button>Accendi il robot</button></div>
+      </form>
+      <p class="dim" style="margin-top:14px"><a href="#classifica">Vedi la classifica</a></p>
+    </div>
+    <div class="scene"><svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Un magazzino con scaffali blu, pacchi e un robot che porta una scatola">
+      <rect width="600" height="360" fill="#0d2219"/>
+      <rect y="250" width="600" height="110" fill="#10291e"/>
+      <g stroke="#163527">${Array.from({length:13},(_,i)=>`<line x1="${i*50}" y1="250" x2="${i*50}" y2="360"/>`).join('')}</g>
+      ${shelves}
+      <rect x="440" y="290" width="150" height="70" fill="#e8b923"/><rect x="440" y="290" width="150" height="70" fill="url(#st)"/>
+      <defs><pattern id="st" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="20" fill="#1a1608"/></pattern></defs>
+      <rect x="460" y="337" width="110" height="20" rx="3" fill="#1a1608"/><text x="515" y="352" fill="#f0c040" font-family="JetBrains Mono,monospace" font-size="14" font-weight="800" text-anchor="middle">SPEDIZIONE</text>
+      <g class="hbox" id="hbox" transform="translate(90 238) scale(1.6)">${BOX.replace('<svg viewBox="0 0 40 40" aria-hidden="true">','').replace('</svg>','')}</g>
+      <g id="hbot" transform="translate(20 230)"><g id="hface" transform="rotate(90 50 50)"><g>${ROBOT.replace('<svg viewBox="0 0 100 100" aria-hidden="true">','').replace('</svg>','')}</g></g></g>
+    </svg></div>
+  </section>`;
+  $('#f').onsubmit=e=>{e.preventDefault();const n=$('#nome').value.trim().slice(0,18);if(!n)return;S={nome:n,start:0,totale:0,liv:0,urti:0};showBoot()};
+  $('#nome').focus();
+  animaRobot();
+}
+function animaRobot(){
+  const bot=$('#hbot'),face=$('#hface'),box=$('#hbox');if(!bot)return;
+  const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,lin=(a,b,t)=>a+(b-a)*t,seg=(p,a,b)=>Math.min(1,Math.max(0,(p-a)/(b-a)));
+  const t0=performance.now();
+  const tick=now=>{
+    if(!bot.isConnected)return;
+    const p=((now-t0)/9000)%1;
+    let x=20;if(p<.06)x=20;else if(p<.42)x=lin(20,413,ease(seg(p,.06,.42)));else if(p<.5)x=413;else if(p<.88)x=lin(413,20,ease(seg(p,.5,.88)));
+    let a=90;if(p<.46)a=90;else if(p<.5)a=lin(90,270,seg(p,.46,.5));else if(p<.88)a=270;else if(p<.92)a=lin(270,90,seg(p,.88,.92));
+    let bx=90,by=238,s=1.6,o=1;
+    if(p<.06){by=lin(238,232,seg(p,0,.06))}
+    else if(p<.42){bx=x+70;by=232}
+    else if(p<.46){bx=483;by=lin(232,262,seg(p,.42,.46))}
+    else if(p<.58){bx=483;by=262}
+    else if(p<.64){bx=483;by=262;const k=seg(p,.58,.64);s=lin(1.6,1.1,k);o=1-k;by=lin(262,250,k)}
+    else if(p<.84){o=0}
+    else if(p<.89){o=seg(p,.84,.89)}
+    const bob=Math.sin(now/380)*2.5;
+    bot.setAttribute('transform',`translate(${x.toFixed(1)} ${(230+bob).toFixed(1)})`);
+    face.setAttribute('transform',`rotate(${a.toFixed(1)} 50 50)`);
+    box.setAttribute('transform',`translate(${bx.toFixed(1)} ${(p>.06&&p<.42?by+bob:by).toFixed(1)}) scale(${s.toFixed(2)})`);
+    box.setAttribute('opacity',o.toFixed(2));
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ---------- BOOT ---------- */
+const CODE=`$ ssh tecnico@robot-rb07.todilogistics.it -p 22
+Connessione al robot RB-07... stabilita
+>> verifica firmware v4.2 ......... [OK]
+
+import motori, sensori, braccio
+from logistica_sia import Mappa, Ordine
+
+def calibra_motori():
+    for ruota in ["sinistra", "destra"]:
+        motori[ruota].test(giri=3)
+        print(f"[+] ruota {ruota:<9} OK")
+
+class Robot:
+    def __init__(self):
+        self.batteria = 100
+        self.carico = []
+    def avanti(self):
+        if Mappa.libero(self.davanti()):
+            self.posizione = self.davanti()
+            self.batteria -= 1
+        else:
+            allarme("OSTACOLO!")
+
+[+] ruota sinistra  OK
+[+] ruota destra    OK
+[+] sensore anteriore ....... OK
+[+] braccio di presa ........ OK
+[+] batteria ................ 100%
+
+mappa = Mappa.carica("magazzino_todi.map")
+>> scaffali: 42   corsie: 7   zona spedizione: 1
+ordini = Ordine.in_coda()
+>> ordini in attesa: 3   valore: 150 EUR
+
+>> programma del robot: VUOTO
+>> serve un tecnico per riprogrammarlo
+$ sudo avvia_robot --modalita programmazione --tecnico SIA
+[sudo] verifica tecnico ........ [OK]
+`;
+const FASI=['Connessione al robot','Verifica del firmware','Calibrazione dei motori','Test dei sensori','Caricamento della mappa','Verifica del tecnico'];
+function showBoot(){
+  let pos=0,presses=0;const N=70;
+  main.innerHTML=`<h2 style="font-size:clamp(26px,3.5vw,40px);color:var(--green);margin-bottom:12px">Entra nel computer del robot</h2>
+    <div class="boot">
+      <div class="term" id="term"><pre id="code"></pre></div>
+      <div class="card"><p class="lbl">Accesso al robot RB-07</p><ul class="fasi" id="fasi">${FASI.map(f=>`<li>${f}</li>`).join('')}</ul>
+        <div class="bar"><div id="bar"></div></div><p class="dim" style="margin:0"><b id="pct" style="color:var(--green)">0%</b> completato</p></div>
+    </div>
+    <p class="press" id="press">Premi QUALSIASI tasto della tastiera, più veloce che puoi!</p>
+    <button id="tap">Oppure tocca qui</button>
+    <div class="granted" id="granted" hidden><div><p>ACCESSO<br>AUTORIZZATO</p><button id="goBrief">Apri il pannello del robot</button></div></div>`;
+  const pre=$('#code'),term=$('#term');
+  const add=()=>{
+    if(presses>=N)return;presses++;
+    pos=Math.min(CODE.length,pos+Math.ceil(CODE.length/N)+rnd(0,3));
+    pre.textContent=CODE.slice(0,pos)+'█';term.scrollTop=term.scrollHeight;
+    const pct=Math.round(presses/N*100);$('#bar').style.width=pct+'%';$('#pct').textContent=pct+'%';
+    const done=Math.floor(presses/N*FASI.length);
+    [...$('#fasi').children].forEach((li,i)=>li.className=i<done?'ok':(i===done?'on':''));
+    if(presses>=N){
+      pre.textContent=CODE;$('#press').hidden=true;$('#tap').hidden=true;$('#granted').hidden=false;
+      const b=$('#goBrief');b.onclick=showBrief;
+      keyHandler=e=>{if(e.key==='Enter'){e.preventDefault();showBrief()}};
+      setTimeout(()=>{if(b.isConnected)b.focus()},600);
+    }
+  };
+  keyHandler=e=>{if(e.key==='Tab'||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();add()};
+  $('#tap').onclick=add;
+}
+
+/* ---------- BRIEF ---------- */
+function showBrief(){
+  keyHandler=null;
+  main.innerHTML=`<section class="brief"><div>
+    <h2 style="font-size:clamp(30px,4vw,48px);color:var(--green)">Il lavoro del tecnico</h2>
+    <p style="font-size:17px">Il robot capisce solo i <b>blocchi</b>: clicca un blocco per aggiungerlo al programma, poi premi <b>Esegui</b> e guarda cosa fa. Deve raccogliere i pacchi e portarli sulla zona gialla di spedizione.</p>
+    <p class="dim">Ci sono 3 ordini da consegnare. Il magazzino è un'azienda: vince chi chiude con il guadagno più alto e, a parità, chi ci mette meno tempo.</p>
+    <div class="pal" style="margin-top:16px"><span class="blk tA">Avanti</span><span class="blk tS">Gira a sinistra</span><span class="blk tD">Gira a destra</span><span class="blk tR">Raccogli</span><span class="blk tC">Consegna</span><span class="blk tL">Ripeti</span></div>
+    <button id="go">Via! Parte il cronometro</button></div>
+    <div><p class="lbl">Il conto del magazzino, per ogni ordine</p><ul class="prices">
+      <li><span>Pacco consegnato</span><b class="plus">+${PREZZO} €</b></li>
+      <li><span>Ogni azione del robot (energia)</span><b class="minus">−${ENERGIA} €</b></li>
+      <li><span>Ogni blocco del programma (tempo del programmatore)</span><b class="minus">−${BLOCCO} €</b></li>
+      <li><span>Ogni urto contro uno scaffale (riparazione)</span><b class="minus">−${URTO} €</b></li>
+      <li><span>Ogni suggerimento chiesto</span><b class="minus">−${AIUTO} €</b></li>
+    </ul><p class="dim" style="margin-top:12px">Trucco da programmatore: il blocco <b style="color:var(--bL)">Ripeti</b> fa la stessa cosa più volte con meno blocchi, quindi costa meno.</p></div></section>`;
+  const g=$('#go');g.focus();g.onclick=()=>{S.start=Date.now();hudOn();level(0)};
+}
+
+/* ---------- LIVELLI ---------- */
+const W=7,H=5,DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const L3PATH=['0,4','1,4','1,3','2,3','2,2','3,2','3,1','4,1','4,0','5,0','6,0'];
+const LV=[
+ {nome:'Primo ordine',intro:'Il pacco è nella corsia, dritto davanti al robot. Raccoglilo e portalo alla zona gialla di spedizione.',
+  start:[0,2,1],pk:[[3,2]],dock:[6,2],
+  shelves:[...range(0,6).map(x=>x+',1'),...range(0,6).map(x=>x+',3')],
+  hints:['Il robot deve andare avanti 3 volte, raccogliere il pacco, andare avanti altre 3 volte e consegnare.','Prova il blocco Ripeti 3 volte con dentro Avanti: spendi meno in blocchi.'],
+  lezione:'Un <b>programma</b> è una sequenza di istruzioni eseguite in ordine, una dopo l\'altra. Il computer fa esattamente quello che scrivi, né più né meno.'},
+ {nome:'La curva',intro:'Il pacco è in fondo alla corsia di sinistra. Dopo averlo raccolto il robot deve girare per arrivare alla spedizione.',
+  start:[0,4,0],pk:[[0,1]],dock:[6,1],
+  shelves:[...range(1,6).flatMap(x=>[x+',2',x+',3',x+',4'])],
+  hints:['Sali di 3 caselle, raccogli il pacco, poi gira a destra.','Dopo la curva servono 6 passi avanti: mettili dentro un Ripeti.'],
+  lezione:'Girare non sposta il robot: cambia solo la direzione in cui guarda. Pensare dal punto di vista della macchina è il primo segreto di chi programma.'},
+ {nome:'La scala',intro:'Il pacco è in cima a una corsia a scalini. Osserva bene il percorso: c\'è qualcosa che si ripete sempre uguale.',
+  start:[0,4,1],pk:[[4,0]],dock:[6,0],
+  shelves:(()=>{const o=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!L3PATH.includes(x+','+y))o.push(x+','+y);return o})(),
+  hints:['Ogni scalino è sempre uguale: Avanti, Gira a sinistra, Avanti, Gira a destra.','Metti dentro Ripeti 4 volte: Avanti, Gira a sinistra, Avanti, Gira a destra. Poi raccogli, 2 passi avanti e consegna.'],
+  lezione:'Il <b>ciclo</b> (Ripeti) è l\'arma segreta dei programmatori: con pochi blocchi fai lavori lunghi. Meno blocchi vuol dire meno costi e meno errori, ed è così che un\'azienda risparmia.'}
+];
+const NAMES={A:'Avanti',S:'Gira a sinistra',D:'Gira a destra',R:'Raccogli',C:'Consegna',L:'Ripeti'};
+let uid=0;
+function level(i){
+  clearScreen();
+  const L=LV[i];S.liv=i;S.running=false;updHud();
+  const st={prog:[],target:'main',urti:0,aiuti:0,start:Date.now()};S.st=st;
+  main.innerHTML=`<section><header class="ph"><div><h2><span class="num">${i+1}/3</span>${L.nome}</h2><p class="intro">${L.intro}</p></div>
+    <button class="ghost" id="hintB">Suggerimento (−${AIUTO} €)</button></header>
+    <div class="game">
+      <div>
+        <div class="wh" id="wh" style="grid-template-columns:repeat(${W},1fr);--cw:${100/W}%;--ch:${100/H}%"></div>
+        <div class="legend"><span><i style="background:#173a63"></i>scaffale</span><span><i style="background:#c98a4b"></i>pacco</span><span><i style="background:#e8b923"></i>spedizione</span></div>
+        <div class="money"><div><span>Blocchi usati</span><b id="mB">0</b></div><div><span>Costo programma</span><b id="mC" class="minus">0 €</b></div><div><span>Riparazioni</span><b id="mU" class="minus">0 €</b></div></div>
+      </div>
+      <div>
+        <p class="lbl">Blocchi: clicca per aggiungerli</p>
+        <div class="pal" id="pal">${['A','S','D','R','C','L'].map(t=>`<button class="blk t${t}" data-add="${t}">${NAMES[t]}</button>`).join('')}</div>
+        <div class="prog tgt" id="prog" data-target="main"><span class="start">Quando premi Esegui</span><div class="list" id="list"></div></div>
+        <p class="where" id="where"></p>
+        <div class="ctl"><button class="go" id="run">▶ Esegui</button><button class="sec" id="undo">Togli l'ultimo</button><button class="sec" id="clr">Svuota</button></div>
+        <p id="fb" class="fb" aria-live="polite"></p>
+      </div>
+    </div></section>`;
+  const wh=$('#wh');
+  let cells='';
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+','+y;const sh=L.shelves.includes(k),dk=L.dock[0]===x&&L.dock[1]===y;cells+=`<div class="cell${sh?' shelf':''}${dk?' dock':''}">${dk?'<span>SPEDI<br>ZIONE</span>':''}</div>`}
+  wh.innerHTML=cells+L.pk.map((p,j)=>`<div class="pk" id="pk${j}" style="left:${p[0]*100/W}%;top:${p[1]*100/H}%">${BOX}</div>`).join('')+`<div class="bot" id="bot">${ROBOT}</div>`;
+  const bot=$('#bot'),botSvg=bot.querySelector('svg');
+  let R;
+  const place=()=>{bot.style.transform=`translate(${R.x*100}%,${R.y*100}%)`;botSvg.style.transform=`rotate(${R.rot}deg)`};
+  const reset=()=>{R={x:L.start[0],y:L.start[1],d:L.start[2],rot:L.start[2]*90,carico:0,presi:new Set()};L.pk.forEach((p,j)=>$('#pk'+j).classList.remove('gone'));bot.style.transition='none';botSvg.style.transition='none';place();void bot.offsetWidth;bot.style.transition='';botSvg.style.transition=''};
+  reset();
+
+  const count=l=>l.reduce((n,b)=>n+1+(b.t==='L'?count(b.body):0),0);
+  const findList=id=>{if(id==='main')return st.prog;const f=l=>{for(const b of l){if(b.id===id)return b.body;if(b.t==='L'){const r=f(b.body);if(r)return r}}return null};return f(st.prog)||st.prog};
+  const remove=(l,id)=>{const i=l.findIndex(b=>b.id===id);if(i>=0){l.splice(i,1);return true}return l.some(b=>b.t==='L'&&remove(b.body,id))};
+  const findBlk=(l,id)=>{for(const b of l){if(b.id===id)return b;if(b.t==='L'){const r=findBlk(b.body,id);if(r)return r}}return null};
+  const rl=l=>l.map(b=>b.t==='L'
+    ?`<div class="loop" data-id="${b.id}"><div class="pb" data-bid="${b.id}"><span>Ripeti<span class="cnt"><button data-dec="${b.id}" aria-label="Meno">−</button><b>${b.n}</b><button data-inc="${b.id}" aria-label="Più">+</button></span>volte</span><button class="x" data-del="${b.id}" aria-label="Togli">✕</button></div><div class="inner${st.target===b.id?' tgt':''}" data-target="${b.id}"><div class="list">${b.body.length?rl(b.body):'<div class="empty">Clicca qui, poi aggiungi i blocchi da ripetere</div>'}</div></div></div>`
+    :`<div class="pb blk t${b.t}" data-bid="${b.id}"><span>${NAMES[b.t]}</span><button class="x" data-del="${b.id}" aria-label="Togli">✕</button></div>`).join('');
+  const render=()=>{
+    if(st.target!=='main'&&!findBlk(st.prog,st.target))st.target='main';
+    $('#list').innerHTML=rl(st.prog);
+    $('#prog').classList.toggle('tgt',st.target==='main');
+    $('#where').textContent=st.target==='main'?'I nuovi blocchi vanno nel programma principale.':'I nuovi blocchi vanno DENTRO il Ripeti evidenziato. Clicca sullo sfondo del programma per tornare fuori.';
+    const n=count(st.prog);$('#mB').textContent=n;$('#mC').textContent=eur(-n*BLOCCO);$('#mU').textContent=eur(-st.urti*URTO);
+  };
+  render();
+
+  $('#pal').onclick=e=>{const b=e.target.closest('[data-add]');if(!b||S.running)return;
+    if(count(st.prog)>=40){fb('Il programma è troppo lungo! Prova a usare Ripeti.','bad');return}
+    const t=b.dataset.add,blk={id:'b'+(++uid),t};if(t==='L'){blk.n=3;blk.body=[]}
+    findList(st.target).push(blk);if(t==='L')st.target=blk.id;fb('');render()};
+  $('#prog').onclick=e=>{if(S.running)return;
+    const d=e.target.closest('[data-del]'),inc=e.target.closest('[data-inc]'),dec=e.target.closest('[data-dec]');
+    if(d){remove(st.prog,d.dataset.del);render();return}
+    if(inc||dec){const b=findBlk(st.prog,(inc||dec).dataset[inc?'inc':'dec']);b.n=Math.max(2,Math.min(9,b.n+(inc?1:-1)));render();return}
+    const t=e.target.closest('[data-target]');if(t){st.target=t.dataset.target;render()}};
+  $('#undo').onclick=()=>{if(S.running)return;const l=findList(st.target);if(l.length)l.pop();else if(st.target!=='main'){remove(st.prog,st.target);st.target='main'}render()};
+  $('#clr').onclick=()=>{if(S.running)return;st.prog=[];st.target='main';render();reset();fb('')};
+  $('#hintB').onclick=()=>{if(st.aiuti<L.hints.length){fb(L.hints[st.aiuti],'hint');st.aiuti++}else fb('Hai già usato tutti i suggerimenti: chiedi al tuo tutor!','hint')};
+
+  $('#run').onclick=async()=>{
+    if(S.running)return;
+    if(!st.prog.length){fb('Il programma è vuoto: aggiungi qualche blocco!','bad');return}
+    const steps=[];const flat=l=>l.forEach(b=>{if(b.t==='L')for(let k=0;k<b.n;k++)flat(b.body);else steps.push(b)});flat(st.prog);
+    S.running=true;[...document.querySelectorAll('#pal button,#undo,#clr,#run,#hintB')].forEach(b=>b.disabled=true);
+    reset();fb('Il robot sta eseguendo il programma...','');await sleep(300);
+    let azioni=0,esito=null,errEl=null;
+    for(const b of steps){
+      if(!S.running||!$('#bot'))return;
+      document.querySelectorAll('.pb.run').forEach(e=>e.classList.remove('run'));
+      const el=document.querySelector(`[data-bid="${b.id}"]`);if(el)el.classList.add('run');
+      azioni++;
+      if(b.t==='A'){const nx=R.x+DIRS[R.d][0],ny=R.y+DIRS[R.d][1];
+        if(nx<0||ny<0||nx>=W||ny>=H||L.shelves.includes(nx+','+ny)){esito='urto';errEl=el;break}
+        R.x=nx;R.y=ny;place()}
+      else if(b.t==='S'){R.d=(R.d+3)%4;R.rot-=90;place()}
+      else if(b.t==='D'){R.d=(R.d+1)%4;R.rot+=90;place()}
+      else if(b.t==='R'){const j=L.pk.findIndex(p=>p[0]===R.x&&p[1]===R.y);
+        if(j<0||R.presi.has(j)){esito='vuoto';errEl=el;break}
+        R.presi.add(j);R.carico++;$('#pk'+j).classList.add('gone')}
+      else if(b.t==='C'){
+        if(R.x!==L.dock[0]||R.y!==L.dock[1]){esito='nodock';errEl=el;break}
+        if(R.carico<L.pk.length){esito='nopacco';errEl=el;break}
+        esito='ok';break}
+      await sleep(380);
+    }
+    document.querySelectorAll('.pb.run').forEach(e=>e.classList.remove('run'));
+    S.running=false;[...document.querySelectorAll('#pal button,#undo,#clr,#run,#hintB')].forEach(b=>b.disabled=false);
+    if(errEl)errEl.classList.add('bad');
+    if(esito==='ok')return done(azioni);
+    if(esito==='urto'){st.urti++;S.urti++;bot.classList.remove('crash');void bot.offsetWidth;bot.classList.add('crash');render();fb(`CRASH! Il robot ha urtato uno scaffale (−${URTO} € di riparazione). Correggi il blocco segnato in rosso.`,'bad')}
+    else if(esito==='vuoto')fb('Il robot ha provato a raccogliere, ma qui non c\'è nessun pacco. Controlla dove si trova.','bad');
+    else if(esito==='nodock')fb('Il robot ha provato a consegnare, ma non è sulla zona gialla di spedizione.','bad');
+    else if(esito==='nopacco')fb('Il robot è alla spedizione ma a mani vuote: prima deve raccogliere il pacco!','bad');
+    else fb('Il programma è finito ma il pacco non è stato consegnato. Aggiungi i blocchi che mancano.','bad');
+  };
+
+  function done(azioni){
+    const n=count(st.prog),ric=PREZZO*L.pk.length,cE=azioni*ENERGIA,cB=n*BLOCCO,cU=st.urti*URTO,cA=st.aiuti*AIUTO;
+    const utile=ric-cE-cB-cU-cA;S.totale+=utile;updHud();
+    const usaLoop=JSON.stringify(st.prog).includes('"t":"L"');
+    const o=document.createElement('div');o.className='win';
+    o.innerHTML=`<div class="winbox" role="dialog" aria-label="Ordine consegnato"><p class="ok">ORDINE CONSEGNATO!</p>
+      <table class="ce"><tr><td>Ricavo dalla vendita</td><td class="plus">+${ric} €</td></tr>
+      <tr><td>Energia (${azioni} azioni)</td><td class="minus">−${cE} €</td></tr>
+      <tr><td>Programmazione (${n} blocchi)</td><td class="minus">−${cB} €</td></tr>
+      ${cU?`<tr><td>Riparazioni (${st.urti} urti)</td><td class="minus">−${cU} €</td></tr>`:''}
+      ${cA?`<tr><td>Suggerimenti (${st.aiuti})</td><td class="minus">−${cA} €</td></tr>`:''}
+      <tr class="tot"><td>Utile dell'ordine</td><td class="${utile>=0?'plus':'minus'}">${eur(utile)}</td></tr></table>
+      <p>${L.lezione}</p>${!usaLoop?'<p class="dim">Con il blocco Ripeti avresti usato meno blocchi e guadagnato di più.</p>':''}
+      <button id="next">${i<2?'Prossimo ordine':'Vedi il tuo attestato'}</button></div>`;
+    main.appendChild(o);const b=o.querySelector('#next');b.focus();
+    b.onclick=()=>{if(i<2)level(i+1);else{S.liv=3;showEnd()}};
+  }
+}
+function fb(msg,type){const f=$('#fb');if(!f)return;f.textContent=msg;f.className='fb '+(type||'')}
+
+/* ---------- CLASSIFICA SU FOGLIO GOOGLE ---------- */
+const URL_C=String(window.CLASSIFICA_URL||'').trim();
+async function leggiClassifica(){
+  const r=await withTimeout(fetch(URL_C+(URL_C.includes('?')?'&':'?')+'t='+Date.now()),10000);
+  const j=await r.json();
+  return (j.risultati||[]).filter(x=>x&&x.nome!==''&&x.nome!=null).map(x=>({nome:String(x.nome),punti:Number(x.punti)||0,tempo:Number(x.tempo)||0}))
+    .sort((a,b)=>b.punti-a.punti||a.tempo-b.tempo);
+}
+async function inviaRisultato(r){
+  const body=JSON.stringify(r);
+  try{await withTimeout(fetch(URL_C,{method:'POST',body}),10000)}
+  catch(e){await withTimeout(fetch(URL_C,{method:'POST',mode:'no-cors',body}),10000)}
+}
+
+/* ---------- FINE ---------- */
+async function showEnd(){
+  hudOff();clearScreen();
+  const tempo=Math.round((Date.now()-S.start)/1000);
+  const r={nome:S.nome,punti:S.totale,tempo,urti:S.urti};
+  const oggi=new Date().toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
+  main.innerHTML=`<section class="end"><div class="cert">
+      <p class="lbl">Attestato di</p><h1>Programmatore di robot</h1>
+      <p class="who" id="cn"></p>
+      <p style="font-size:17px">ha riprogrammato il robot RB-07 di Todi Logistics e consegnato tutti e 3 gli ordini.</p>
+      <div class="stats"><div><b>${eur(r.punti)}</b><span>guadagno</span></div><div><b>${fmt(tempo)}</b><span>tempo</span></div><div><b>${r.urti}</b><span>urti</span></div></div>
+      <p class="sig">Indirizzo SIA · Sistemi Informativi Aziendali · IIS Ciuffelli-Einaudi, Todi · ${oggi}</p></div>
+    <div><p class="rank" id="rank">Invio il risultato alla classifica...</p>
+      <h2 style="font-size:28px;color:var(--green);margin-bottom:8px">Ti è piaciuto?</h2>
+      <p style="font-size:17px">Hai appena fatto due mestieri insieme: il <b>programmatore</b>, che dice alle macchine cosa fare, e il <b>manager</b>, che controlla costi e guadagni. Al <b>SIA, Sistemi Informativi Aziendali</b>, impari proprio questo: informatica ed economia aziendale per far funzionare le aziende di oggi.</p>
+      <button id="again">Nuovo tecnico</button></div></section>`;
+  $('#cn').textContent=S.nome;$('#again').onclick=showHome;window.scrollTo(0,0);
+  const say=t=>{const rk=$('#rank');if(rk)rk.textContent=t};
+  if(!URL_C)return say('Classifica non ancora collegata: mostra questa schermata al tuo tutor.');
+  try{
+    await inviaRisultato(r);
+    let pos=0,list=[];
+    try{list=await leggiClassifica();pos=list.findIndex(d=>d.nome===r.nome&&d.punti===r.punti&&d.tempo===r.tempo)+1}catch(e){}
+    say(pos?`Sei ${pos}° in classifica su ${list.length} tecnici!`:'Risultato inviato alla classifica!');
+  }catch(e){say('Non riesco a inviare il risultato: mostra questa schermata al tuo tutor.')}
+}
+
+/* ---------- CLASSIFICA ---------- */
+let lastList=[];
+function renderLB(){
+  const ol=$('#lb');if(!ol)return;
+  $('#lbN').textContent=lastList.length;ol.textContent='';
+  if(!lastList.length){const p=document.createElement('p');p.className='empty';p.textContent='Ancora nessun tecnico. Il primo che consegna tutti gli ordini apparirà qui.';ol.appendChild(p);return}
+  lastList.slice(0,20).forEach((r,i)=>{
+    const li=document.createElement('li');if(i<3)li.className='r'+(i+1);
+    const c=(cls,t)=>{const s=document.createElement('span');s.className=cls;s.textContent=t;li.appendChild(s)};
+    c('p',(i+1)+'°');c('nm',r.nome);c('pt',eur(r.punti));c('tm',fmt(r.tempo||0));c('x','');
+    ol.appendChild(li);
+  });
+  if(lastList.length>20){const p=document.createElement('p');p.className='dim';p.textContent='e altri '+(lastList.length-20)+' tecnici';ol.appendChild(p)}
+}
+function showBoard(){
+  hudOff();S=null;
+  main.innerHTML=`<section class="board"><header><h1>Classifica<br>Robot e Magazzini</h1><p class="count"><b id="lbN">0</b>tecnici hanno riprogrammato il robot</p></header>
+    <ol id="lb"></ol><p id="lbState" class="dim" aria-live="polite"></p>
+    <p class="dim" style="margin-top:24px">Si aggiorna da sola ogni 5 secondi. Per azzerarla o correggere un nome, modifica le righe nel foglio Google.</p>
+    <p><a href="#">Torna al gioco</a></p></section>`;
+  const st=$('#lbState');
+  if(!URL_C){st.textContent='Classifica non ancora collegata: inserisci l\'indirizzo dell\'Apps Script nel file config.js.';return}
+  st.textContent='Collegamento alla classifica...';
+  let ok=false;
+  const load=async()=>{try{lastList=await leggiClassifica();ok=true;st.textContent='';renderLB()}catch(e){st.textContent=ok?'Connessione persa, riprovo...':'La classifica non risponde: controlla la connessione.'}};
+  load();const id=setInterval(load,5000);lbUnsub=()=>clearInterval(id);
+}
+
+route();
+}
+</script>
+
+</body>
+</html>
