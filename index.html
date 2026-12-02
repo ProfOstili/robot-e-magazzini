@@ -703,8 +703,8 @@ async function postJSON(o){const r=await withTimeout(fetch(URL_C,{method:'POST',
 function showConsole(){
   hudOff();S=null;
   main.innerHTML=`<section class="console"><h1>Console docente</h1>
-    <form id="pf" class="card"><label for="pw" class="lbl">Password</label><div class="row"><input id="pw" type="password" autocomplete="current-password" required><button>Entra</button></div><p id="pmsg" class="fb" aria-live="polite"></p></form>
-    <div id="cx" hidden>
+    <p id="pmsg" class="fb" aria-live="polite"></p>
+    <div id="cx">
       <div class="card"><p class="lbl">Classifica attuale</p><p class="big"><b id="cN">…</b> tecnici registrati</p>
         <p class="dim" style="margin:0">Azzerando, i risultati non si perdono: vengono spostati nel foglio <b>Archivio</b> del foglio Google, con il nome del gruppo.</p></div>
       <form id="zf" class="card"><label for="grp" class="lbl">Nome del gruppo che ha appena giocato (facoltativo)</label>
@@ -712,21 +712,16 @@ function showConsole(){
         <p id="zmsg" class="fb" aria-live="polite"></p></form>
       <p><a href="#classifica">Apri la classifica</a> · <a href="#">Torna al gioco</a></p>
     </div></section>`;
-  let pw='';
   const conta=async()=>{try{const l=await leggiClassifica();$('#cN').textContent=l.length}catch(e){$('#cN').textContent='?'}};
-  if(!URL_C){$('#pmsg').textContent='Classifica non collegata: manca l\'indirizzo in config.js.';return}
-  $('#pw').focus();
-  $('#pf').onsubmit=async e=>{e.preventDefault();const m=$('#pmsg');m.className='fb';m.textContent='Verifico...';
-    try{const j=await postJSON({azione:'verifica',password:$('#pw').value});
-      if(j.ok){pw=$('#pw').value;$('#pf').hidden=true;$('#cx').hidden=false;conta()}else{m.className='fb bad';m.textContent='Password sbagliata.'}}
-    catch(err){m.className='fb bad';m.textContent='Non riesco a contattare il foglio Google. Controlla la connessione e che lo script sia aggiornato.'}};
+  if(!URL_C){$('#pmsg').textContent='Classifica non collegata: manca l\'indirizzo in config.js.';$('#cx').hidden=true;return}
+  conta();
   let armed=false;
   $('#zf').onsubmit=async e=>{e.preventDefault();const b=$('#zb'),m=$('#zmsg');
     if(!armed){armed=true;b.textContent='Sicuro? Clicca ancora per azzerare';setTimeout(()=>{armed=false;if(b.isConnected)b.textContent='Archivia e azzera la classifica'},5000);return}
     armed=false;b.disabled=true;b.textContent='Azzero...';
-    try{const j=await postJSON({azione:'azzera',password:pw,gruppo:$('#grp').value});
+    try{const j=await postJSON({azione:'azzera',gruppo:$('#grp').value});
       if(j.ok){m.className='fb good';m.textContent=j.archiviati?`Fatto: ${j.archiviati} risultati spostati in Archivio. La classifica riparte da zero.`:'La classifica era già vuota.';$('#grp').value='';conta()}
-      else{m.className='fb bad';m.textContent='Operazione rifiutata: password non valida.'}}
+      else{m.className='fb bad';m.textContent='Il foglio ha rifiutato l\'operazione: controlla che lo script sia aggiornato.'}}
     catch(err){m.className='fb bad';m.textContent='Errore di collegamento: riprova tra poco.'}
     b.disabled=false;b.textContent='Archivia e azzera la classifica'};
 }

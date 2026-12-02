@@ -3,9 +3,8 @@
  * Incolla questo codice in Estensioni > Apps Script del foglio,
  * poi pubblicalo come App web (Esegui come: Me, Chi ha accesso: Chiunque).
  *
- * La password della console docente NON sta qui (il codice è pubblico su GitHub):
- * in Apps Script vai su Impostazioni progetto > Proprietà script
- * e aggiungi la proprietà PASSWORD con il valore che vuoi.
+ * La console docente (index.html#console) può archiviare e azzerare la classifica:
+ * i risultati non vengono cancellati ma spostati nel foglio "Archivio".
  */
 const NOME_FOGLIO = 'Classifica';
 const NOME_ARCHIVIO = 'Archivio';
@@ -23,12 +22,6 @@ const classifica_ = () => foglio_(NOME_FOGLIO, INTESTAZIONE);
 const testo_ = (v, max) => { let t = String(v || '').trim().slice(0, max); if (/^[=+\-@]/.test(t)) t = "'" + t; return t; };
 const numero_ = (v, min, max) => Math.max(min, Math.min(max, Math.round(Number(v) || 0)));
 
-function passwordOk_(p) {
-  const giusta = PropertiesService.getScriptProperties().getProperty('PASSWORD');
-  if (!giusta || String(p || '') !== giusta) { Utilities.sleep(1500); return false; }
-  return true;
-}
-
 // Il gioco manda qui i risultati; la console docente manda qui le richieste.
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -36,10 +29,7 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
 
-    if (d.azione === 'verifica') return risposta_({ ok: passwordOk_(d.password) });
-
     if (d.azione === 'azzera') {
-      if (!passwordOk_(d.password)) return risposta_({ ok: false, errore: 'password' });
       const sh = classifica_();
       const n = sh.getLastRow() - 1;
       if (n > 0) {
