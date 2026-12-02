@@ -111,7 +111,7 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 .blk{border-radius:8px;color:#fff;font-weight:800;font-size:15px;padding:10px 14px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);text-shadow:0 1px 0 rgba(0,0,0,.3)}
 .tA{background:var(--bA)}.tS{background:var(--bS)}.tD{background:var(--bD)}.tR{background:var(--bR)}.tC{background:var(--bC)}.tL{background:var(--bL);color:#1d1500;text-shadow:none}
 .prog{background:#020a06;border:2px dashed var(--line);border-radius:10px;padding:10px;min-height:220px;max-height:min(56vh,480px);overflow:auto;cursor:pointer}
-.prog.tgt,.loop>.inner.tgt{border-color:var(--gold);border-style:solid}
+.prog.tgt,.loop>.inner.tgt,.cont>.inner.tgt{border-color:var(--gold);border-style:solid}
 .prog .start{display:inline-block;background:#1c4a33;color:var(--green);border-radius:8px 8px 8px 0;padding:6px 12px;font-weight:800;font-size:14px;margin-bottom:6px}
 .list{display:flex;flex-direction:column;gap:5px}
 .pb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 14px;cursor:default}
@@ -126,6 +126,24 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 .inner{margin:0 0 0 18px;background:#06120d;border:2px dashed #6b5a14;border-radius:0 0 0 8px;padding:6px;min-height:46px;cursor:pointer}
 .inner .empty{color:#8a7a3a;font-size:13px;padding:6px}
 .where{font-size:14px;color:var(--gold);margin:8px 0 0}
+.hend{margin-left:auto;min-height:36px;padding:6px 14px;font-size:14px}
+.cPkg{}
+.tP{background:#14a38b}.tF{background:#0ea5c6}.tB{background:#d9475a}.tW{background:#d98a10}
+.cont{border-radius:8px;padding:0 0 10px 0;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.cL{background:var(--bL)}.cP{background:#14a38b}.cF{background:#0ea5c6}.cB{background:#d9475a}.cW{background:#d98a10}
+.cont>.pb{color:#fff;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.cL>.pb{color:#1d1500;text-shadow:none}
+.cont .cnt{display:inline-flex;align-items:center;gap:4px;margin:0 6px}
+.cont .cnt button{background:#1d1500;color:var(--bL);min-height:30px;width:30px;padding:0;font-size:18px}
+.cont .cnt b{background:#fff;color:#1d1500;border-radius:5px;padding:2px 9px}
+.cont>.inner{border-color:rgba(255,255,255,.35)}
+.pb.si{outline:3px solid var(--green);outline-offset:1px}
+.pb.no{outline:3px solid #6b7a72;outline-offset:1px;opacity:.8}
+.nuovo{font-style:normal;font-size:11px;background:#fff;color:#c4142b;border-radius:4px;padding:1px 5px;margin-left:8px;vertical-align:2px}
+.ost{display:grid;place-items:center}
+.ost svg{width:70%;height:70%}
+#fast.on{background:var(--gold);color:#1d1500;border-color:var(--gold)}
+
 .ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .ctl .go{background:var(--green);flex:1 1 160px;font-size:18px}
 .ctl .sec{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
@@ -183,9 +201,10 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 
 <div id="hud" class="wrap" hidden>
   <span>TECNICO <b id="hName"></b></span>
-  <span class="segs" id="segs" aria-label="Livelli superati"><i></i><i></i><i></i></span>
+  <span class="segs" id="segs" aria-label="Livelli superati"><i></i><i></i><i></i><i></i><i></i><i></i></span>
   <span class="t">TEMPO <b id="hTime">0:00</b></span>
   <span class="t m">GUADAGNO <b id="hPts">0 €</b></span>
+  <button class="ghost hend" id="hEnd">Termina e salva</button>
 </div>
 <main id="main" class="wrap"></main>
 
@@ -216,6 +235,9 @@ function updHud(){
   [...$('#segs').children].forEach((el,i)=>{el.className=i<S.liv?'done':(i===S.liv?'on':'')});
 }
 
+{const he=$('#hEnd');let armed=false,tm=null;he.onclick=()=>{if(!S)return;
+  if(!armed){armed=true;he.textContent='Sicuro? Clicca ancora';clearTimeout(tm);tm=setTimeout(()=>{armed=false;he.textContent='Termina e salva'},4000);return}
+  armed=false;he.textContent='Termina e salva';S.running=false;showEnd()};}
 /* robot disegnato verso l'alto (Nord) */
 const ROBOT=`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="16" y="22" width="68" height="62" rx="14" fill="#e9eef0" stroke="#0b1d15" stroke-width="4"/><rect x="8" y="34" width="10" height="38" rx="4" fill="#3a4a44"/><rect x="82" y="34" width="10" height="38" rx="4" fill="#3a4a44"/><rect x="26" y="30" width="48" height="24" rx="8" fill="#0b1d15"/><circle cx="40" cy="42" r="6" fill="#3dff8f"/><circle cx="60" cy="42" r="6" fill="#3dff8f"/><rect x="34" y="62" width="32" height="12" rx="3" fill="#f0c040"/><path d="M50 4 L64 20 H36Z" fill="#f08a24" stroke="#0b1d15" stroke-width="3"/></svg>`;
 const BOX=`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="6" width="34" height="30" rx="3" fill="#c98a4b" stroke="#5c3a17" stroke-width="2.5"/><rect x="16" y="6" width="8" height="30" fill="#e7c08a"/><path d="M3 15 H37" stroke="#5c3a17" stroke-width="2"/></svg>`;
@@ -247,7 +269,7 @@ function showHome(){
       <g id="hbot" transform="translate(20 230)"><g id="hface" transform="rotate(90 50 50)"><g>${ROBOT.replace('<svg viewBox="0 0 100 100" aria-hidden="true">','').replace('</svg>','')}</g></g></g>
     </svg></div>
   </section>`;
-  $('#f').onsubmit=e=>{e.preventDefault();const n=$('#nome').value.trim().slice(0,18);if(!n)return;S={nome:n,start:0,totale:0,liv:0,urti:0};showBoot()};
+  $('#f').onsubmit=e=>{e.preventDefault();const n=$('#nome').value.trim().slice(0,18);if(!n)return;S={nome:n,start:0,totale:0,liv:0,urti:0,fatti:0,fast:false};showBoot()};
   $('#nome').focus();
   animaRobot();
 }
@@ -311,7 +333,7 @@ class Robot:
 mappa = Mappa.carica("magazzino_todi.map")
 >> scaffali: 42   corsie: 7   zona spedizione: 1
 ordini = Ordine.in_coda()
->> ordini in attesa: 3   valore: 150 EUR
+>> ordini in attesa: 6   pacchi: 9   valore: 450 EUR
 
 >> programma del robot: VUOTO
 >> serve un tecnico per riprogrammarlo
@@ -357,14 +379,14 @@ function showBrief(){
   main.innerHTML=`<section class="brief"><div>
     <h2 style="font-size:clamp(30px,4vw,48px);color:var(--green)">Il lavoro del tecnico</h2>
     <p style="font-size:17px">Il robot capisce solo i <b>blocchi</b>: clicca un blocco per aggiungerlo al programma, poi premi <b>Esegui</b> e guarda cosa fa. Deve raccogliere i pacchi e portarli sulla zona gialla di spedizione.</p>
-    <p class="dim">Ci sono 3 ordini da consegnare. Il magazzino è un'azienda: vince chi chiude con il guadagno più alto e, a parità, chi ci mette meno tempo.</p>
+    <p class="dim">Ci sono 6 livelli, sempre più difficili: dal livello 4 arrivano gli ostacoli, dal 5 i blocchi <b>Se</b>. Il magazzino è un'azienda: vince chi chiude con il guadagno più alto e, a parità, chi ci mette meno tempo. Quando il tutor te lo dice, premi <b>Termina e salva</b>.</p>
     <div class="pal" style="margin-top:16px"><span class="blk tA">Avanti</span><span class="blk tS">Gira a sinistra</span><span class="blk tD">Gira a destra</span><span class="blk tR">Raccogli</span><span class="blk tC">Consegna</span><span class="blk tL">Ripeti</span></div>
     <button id="go">Via! Parte il cronometro</button></div>
     <div><p class="lbl">Il conto del magazzino, per ogni ordine</p><ul class="prices">
       <li><span>Pacco consegnato</span><b class="plus">+${PREZZO} €</b></li>
       <li><span>Ogni azione del robot (energia)</span><b class="minus">−${ENERGIA} €</b></li>
       <li><span>Ogni blocco del programma (tempo del programmatore)</span><b class="minus">−${BLOCCO} €</b></li>
-      <li><span>Ogni urto contro uno scaffale (riparazione)</span><b class="minus">−${URTO} €</b></li>
+      <li><span>Ogni urto contro scaffali o ostacoli (riparazione)</span><b class="minus">−${URTO} €</b></li>
       <li><span>Ogni suggerimento chiesto</span><b class="minus">−${AIUTO} €</b></li>
     </ul><p class="dim" style="margin-top:12px">Trucco da programmatore: il blocco <b style="color:var(--bL)">Ripeti</b> fa la stessa cosa più volte con meno blocchi, quindi costa meno.</p></div></section>`;
   const g=$('#go');g.focus();g.onclick=()=>{S.start=Date.now();hudOn();level(0)};
@@ -374,138 +396,185 @@ function showBrief(){
 const W=7,H=5,DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const L3PATH=['0,4','1,4','1,3','2,3','2,2','3,2','3,1','4,1','4,0','5,0','6,0'];
+const BASE=['A','S','D','R','C','L'];
+const BL={A:'Avanti',S:'Gira a sinistra',D:'Gira a destra',R:'Raccogli',C:'Consegna',L:'Ripeti',P:'Se c\'è un pacco',F:'Se la strada è libera',B:'Se la strada è bloccata',W:'Ripeti finché non arrivi alla spedizione'};
+const CONT='LPFBW';
 const LV=[
  {nome:'Primo ordine',intro:'Il pacco è nella corsia, dritto davanti al robot. Raccoglilo e portalo alla zona gialla di spedizione.',
-  start:[0,2,1],pk:[[3,2]],dock:[6,2],
+  start:[0,2,1],pk:[[3,2]],dock:[6,2],ost:[],blocks:BASE,
   shelves:[...range(0,6).map(x=>x+',1'),...range(0,6).map(x=>x+',3')],
   hints:['Il robot deve andare avanti 3 volte, raccogliere il pacco, andare avanti altre 3 volte e consegnare.','Prova il blocco Ripeti 3 volte con dentro Avanti: spendi meno in blocchi.'],
   lezione:'Un <b>programma</b> è una sequenza di istruzioni eseguite in ordine, una dopo l\'altra. Il computer fa esattamente quello che scrivi, né più né meno.'},
  {nome:'La curva',intro:'Il pacco è in fondo alla corsia di sinistra. Dopo averlo raccolto il robot deve girare per arrivare alla spedizione.',
-  start:[0,4,0],pk:[[0,1]],dock:[6,1],
+  start:[0,4,0],pk:[[0,1]],dock:[6,1],ost:[],blocks:BASE,
   shelves:[...range(1,6).flatMap(x=>[x+',2',x+',3',x+',4'])],
   hints:['Sali di 3 caselle, raccogli il pacco, poi gira a destra.','Dopo la curva servono 6 passi avanti: mettili dentro un Ripeti.'],
   lezione:'Girare non sposta il robot: cambia solo la direzione in cui guarda. Pensare dal punto di vista della macchina è il primo segreto di chi programma.'},
  {nome:'La scala',intro:'Il pacco è in cima a una corsia a scalini. Osserva bene il percorso: c\'è qualcosa che si ripete sempre uguale.',
-  start:[0,4,1],pk:[[4,0]],dock:[6,0],
+  start:[0,4,1],pk:[[4,0]],dock:[6,0],ost:[],blocks:BASE,
   shelves:(()=>{const o=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!L3PATH.includes(x+','+y))o.push(x+','+y);return o})(),
   hints:['Ogni scalino è sempre uguale: Avanti, Gira a sinistra, Avanti, Gira a destra.','Metti dentro Ripeti 4 volte: Avanti, Gira a sinistra, Avanti, Gira a destra. Poi raccogli, 2 passi avanti e consegna.'],
-  lezione:'Il <b>ciclo</b> (Ripeti) è l\'arma segreta dei programmatori: con pochi blocchi fai lavori lunghi. Meno blocchi vuol dire meno costi e meno errori, ed è così che un\'azienda risparmia.'}
+  lezione:'Il <b>ciclo</b> (Ripeti) è l\'arma segreta dei programmatori: con pochi blocchi fai lavori lunghi. Meno blocchi vuol dire meno costi e meno errori, ed è così che un\'azienda risparmia.'},
+ {nome:'Lavori in corso',intro:'Due pacchi da raccogliere, ma nel magazzino ci sono i coni dei lavori in corso. Se il robot li urta paghi la riparazione: trova la strada per girarci intorno.',
+  start:[0,3,1],pk:[[2,3],[4,2]],dock:[4,4],ost:['3,3','1,2'],blocks:BASE,
+  shelves:[...range(0,6).map(x=>x+',0'),...range(1,4).flatMap(y=>['5,'+y,'6,'+y]),'0,4','1,4'],
+  hints:['Raccolto il primo pacco, il cono è proprio davanti: passa sopra girando a sinistra, avanti, poi a destra.','Avanti, Avanti, Raccogli, Gira a sinistra, Avanti, Gira a destra, Avanti, Avanti, Raccogli, Gira a destra, Avanti, Avanti, Consegna.'],
+  lezione:'Chi programma bene prevede gli ostacoli <b>prima</b> di eseguire: pensare prima costa meno che riparare dopo. In azienda funziona allo stesso modo.'},
+ {nome:'Il sensore',intro:'Il robot ha un sensore nuovo che vede i pacchi! Attenzione: i 2 pacchi cambiano posto ogni volta che premi Esegui. Usa il nuovo blocco "Se c\'è un pacco" per raccoglierli solo quando ci sono.',
+  start:[0,2,1],rand:{n:2,xs:[1,2,3,4,5],y:2},dock:[6,2],ost:[],blocks:[...BASE,'P'],nuovi:['P'],
+  shelves:[...range(0,6).map(x=>x+',1'),...range(0,6).map(x=>x+',3')],
+  hints:['Il robot deve fare 6 passi e, a ogni passo, controllare se sotto di lui c\'è un pacco.','Ripeti 6 volte: Avanti, poi Se c\'è un pacco con dentro Raccogli. Fuori dal Ripeti: Consegna.'],
+  lezione:'Il blocco <b>Se</b> è una <b>condizione</b>: il programma decide da solo cosa fare in base a quello che trova. I programmi veri funzionano così, perché non sanno in anticipo cosa succederà.'},
+ {nome:'La spirale',intro:'Un percorso lunghissimo pieno di curve, con un muletto parcheggiato. Invece di scrivere ogni passo, dai al robot delle regole e lascia che decida da solo: tre blocchi nuovi ti aiutano.',
+  start:[0,4,0],pk:[[3,0],[6,3]],dock:[4,2],ost:['1,4'],blocks:[...BASE,'P','F','B','W'],nuovi:['F','B','W'],
+  shelves:[...range(1,5).map(x=>x+',1'),'1,2','1,3','5,2','3,3','4,3','5,3'],
+  hints:['Ogni volta che il robot trova la strada bloccata deve girare a destra. Non serve contare i passi!','Ripeti finché non arrivi alla spedizione, e dentro: Se c\'è un pacco → Raccogli; Se la strada è libera → Avanti; Se la strada è bloccata → Gira a destra. Fuori: Consegna.'],
+  lezione:'Hai scritto un <b>algoritmo</b>: poche regole che funzionano su qualsiasi percorso, lungo o corto. I robot dei grandi magazzini e gli aspirapolvere automatici ragionano proprio così.'}
 ];
-const NAMES={A:'Avanti',S:'Gira a sinistra',D:'Gira a destra',R:'Raccogli',C:'Consegna',L:'Ripeti'};
+const CONE=`<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="35" rx="15" ry="3.5" fill="#000" opacity=".35"/><path d="M15 8 H25 L32 33 H8Z" fill="#f08a24" stroke="#5a2a00" stroke-width="2"/><path d="M13.5 15 H26.5 L28 21 H12Z" fill="#fff"/><path d="M11 26 H29 L30 30 H10Z" fill="#fff"/><rect x="5" y="32" width="30" height="4" rx="1" fill="#c4560b"/></svg>`;
+const FORK=`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="12" width="20" height="18" rx="3" fill="#f0c040" stroke="#3a2a00" stroke-width="2"/><rect x="10" y="5" width="12" height="10" fill="none" stroke="#3a2a00" stroke-width="2.5"/><rect x="26" y="8" width="3" height="26" fill="#3a4a44"/><rect x="29" y="30" width="9" height="3" fill="#3a4a44"/><circle cx="11" cy="32" r="4" fill="#1a1a1a"/><circle cx="23" cy="32" r="4" fill="#1a1a1a"/></svg>`;
 let uid=0;
 function level(i){
   clearScreen();
   const L=LV[i];S.liv=i;S.running=false;updHud();
-  const st={prog:[],target:'main',urti:0,aiuti:0,start:Date.now()};S.st=st;
-  main.innerHTML=`<section><header class="ph"><div><h2><span class="num">${i+1}/3</span>${L.nome}</h2><p class="intro">${L.intro}</p></div>
+  const st={prog:[],target:'main',urti:0,aiuti:0};S.st=st;
+  const nuovi=L.nuovi||[];
+  main.innerHTML=`<section><header class="ph"><div><h2><span class="num">${i+1}/${LV.length}</span>${L.nome}</h2><p class="intro">${L.intro}</p></div>
     <button class="ghost" id="hintB">Suggerimento (−${AIUTO} €)</button></header>
     <div class="game">
       <div>
         <div class="wh" id="wh" style="grid-template-columns:repeat(${W},1fr);--cw:${100/W}%;--ch:${100/H}%"></div>
-        <div class="legend"><span><i style="background:#173a63"></i>scaffale</span><span><i style="background:#c98a4b"></i>pacco</span><span><i style="background:#e8b923"></i>spedizione</span></div>
+        <div class="legend"><span><i style="background:#173a63"></i>scaffale</span><span><i style="background:#c98a4b"></i>pacco</span><span><i style="background:#e8b923"></i>spedizione</span>${L.ost.length?'<span><i style="background:#f08a24"></i>ostacolo</span>':''}</div>
         <div class="money"><div><span>Blocchi usati</span><b id="mB">0</b></div><div><span>Costo programma</span><b id="mC" class="minus">0 €</b></div><div><span>Riparazioni</span><b id="mU" class="minus">0 €</b></div></div>
       </div>
       <div>
         <p class="lbl">Blocchi: clicca per aggiungerli</p>
-        <div class="pal" id="pal">${['A','S','D','R','C','L'].map(t=>`<button class="blk t${t}" data-add="${t}">${NAMES[t]}</button>`).join('')}</div>
+        <div class="pal" id="pal">${L.blocks.map(t=>`<button class="blk t${t}" data-add="${t}">${BL[t]}${nuovi.includes(t)?'<em class="nuovo">NUOVO</em>':''}</button>`).join('')}</div>
         <div class="prog tgt" id="prog" data-target="main"><span class="start">Quando premi Esegui</span><div class="list" id="list"></div></div>
         <p class="where" id="where"></p>
-        <div class="ctl"><button class="go" id="run">▶ Esegui</button><button class="sec" id="undo">Togli l'ultimo</button><button class="sec" id="clr">Svuota</button></div>
+        <div class="ctl"><button class="go" id="run">▶ Esegui</button><button class="sec" id="fast" aria-pressed="false">⏩ Veloce</button><button class="sec" id="undo">Togli l'ultimo</button><button class="sec" id="clr">Svuota</button></div>
         <p id="fb" class="fb" aria-live="polite"></p>
       </div>
     </div></section>`;
   const wh=$('#wh');
   let cells='';
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+','+y;const sh=L.shelves.includes(k),dk=L.dock[0]===x&&L.dock[1]===y;cells+=`<div class="cell${sh?' shelf':''}${dk?' dock':''}">${dk?'<span>SPEDI<br>ZIONE</span>':''}</div>`}
-  wh.innerHTML=cells+L.pk.map((p,j)=>`<div class="pk" id="pk${j}" style="left:${p[0]*100/W}%;top:${p[1]*100/H}%">${BOX}</div>`).join('')+`<div class="bot" id="bot">${ROBOT}</div>`;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+','+y;const sh=L.shelves.includes(k),dk=L.dock[0]===x&&L.dock[1]===y,o=L.ost.includes(k);
+    cells+=`<div class="cell${sh?' shelf':''}${dk?' dock':''}${o?' ost':''}">${dk?'<span>SPEDI<br>ZIONE</span>':''}${o?(i===5?FORK:CONE):''}</div>`}
+  wh.innerHTML=cells+`<div id="pks"></div><div class="bot" id="bot">${ROBOT}</div>`;
   const bot=$('#bot'),botSvg=bot.querySelector('svg');
-  let R;
+  let R,PK;
   const place=()=>{bot.style.transform=`translate(${R.x*100}%,${R.y*100}%)`;botSvg.style.transform=`rotate(${R.rot}deg)`};
-  const reset=()=>{R={x:L.start[0],y:L.start[1],d:L.start[2],rot:L.start[2]*90,carico:0,presi:new Set()};L.pk.forEach((p,j)=>$('#pk'+j).classList.remove('gone'));bot.style.transition='none';botSvg.style.transition='none';place();void bot.offsetWidth;bot.style.transition='';botSvg.style.transition=''};
-  reset();
+  const newPk=()=>{if(!L.rand)return L.pk;const xs=[...L.rand.xs].sort(()=>Math.random()-.5).slice(0,L.rand.n).sort((a,b)=>a-b);return xs.map(x=>[x,L.rand.y])};
+  const reset=(rigenera)=>{
+    if(rigenera||!PK)PK=newPk();
+    $('#pks').innerHTML=PK.map((p,j)=>`<div class="pk" id="pk${j}" style="left:${p[0]*100/W}%;top:${p[1]*100/H}%">${BOX}</div>`).join('');
+    R={x:L.start[0],y:L.start[1],d:L.start[2],rot:L.start[2]*90,carico:0,presi:new Set()};
+    bot.style.transition='none';botSvg.style.transition='none';place();void bot.offsetWidth;bot.style.transition='';botSvg.style.transition='';
+  };
+  reset(true);
+  const bloccato=(x,y)=>x<0||y<0||x>=W||y>=H||L.shelves.includes(x+','+y)||L.ost.includes(x+','+y);
+  const davanti=()=>[R.x+DIRS[R.d][0],R.y+DIRS[R.d][1]];
+  const paccoQui=()=>PK.findIndex((p,j)=>p[0]===R.x&&p[1]===R.y&&!R.presi.has(j));
+  const suDock=()=>R.x===L.dock[0]&&R.y===L.dock[1];
 
-  const count=l=>l.reduce((n,b)=>n+1+(b.t==='L'?count(b.body):0),0);
-  const findList=id=>{if(id==='main')return st.prog;const f=l=>{for(const b of l){if(b.id===id)return b.body;if(b.t==='L'){const r=f(b.body);if(r)return r}}return null};return f(st.prog)||st.prog};
-  const remove=(l,id)=>{const i=l.findIndex(b=>b.id===id);if(i>=0){l.splice(i,1);return true}return l.some(b=>b.t==='L'&&remove(b.body,id))};
-  const findBlk=(l,id)=>{for(const b of l){if(b.id===id)return b;if(b.t==='L'){const r=findBlk(b.body,id);if(r)return r}}return null};
-  const rl=l=>l.map(b=>b.t==='L'
-    ?`<div class="loop" data-id="${b.id}"><div class="pb" data-bid="${b.id}"><span>Ripeti<span class="cnt"><button data-dec="${b.id}" aria-label="Meno">−</button><b>${b.n}</b><button data-inc="${b.id}" aria-label="Più">+</button></span>volte</span><button class="x" data-del="${b.id}" aria-label="Togli">✕</button></div><div class="inner${st.target===b.id?' tgt':''}" data-target="${b.id}"><div class="list">${b.body.length?rl(b.body):'<div class="empty">Clicca qui, poi aggiungi i blocchi da ripetere</div>'}</div></div></div>`
-    :`<div class="pb blk t${b.t}" data-bid="${b.id}"><span>${NAMES[b.t]}</span><button class="x" data-del="${b.id}" aria-label="Togli">✕</button></div>`).join('');
+  const count=l=>l.reduce((n,b)=>n+1+(b.body?count(b.body):0),0);
+  const findBlk=(l,id)=>{for(const b of l){if(b.id===id)return b;if(b.body){const r=findBlk(b.body,id);if(r)return r}}return null};
+  const findList=id=>id==='main'?st.prog:((findBlk(st.prog,id)||{}).body||st.prog);
+  const remove=(l,id)=>{const k=l.findIndex(b=>b.id===id);if(k>=0){l.splice(k,1);return true}return l.some(b=>b.body&&remove(b.body,id))};
+  const head=b=>b.t==='L'?`Ripeti<span class="cnt"><button data-dec="${b.id}" aria-label="Meno">−</button><b>${b.n}</b><button data-inc="${b.id}" aria-label="Più">+</button></span>volte`:BL[b.t];
+  const rl=l=>l.map(b=>b.body
+    ?`<div class="cont c${b.t}" data-id="${b.id}"><div class="pb" data-bid="${b.id}"><span>${head(b)}</span><button class="x" data-del="${b.id}" aria-label="Togli">✕</button></div><div class="inner${st.target===b.id?' tgt':''}" data-target="${b.id}"><div class="list">${b.body.length?rl(b.body):'<div class="empty">Clicca qui, poi aggiungi i blocchi da mettere dentro</div>'}</div></div></div>`
+    :`<div class="pb blk t${b.t}" data-bid="${b.id}"><span>${BL[b.t]}</span><button class="x" data-del="${b.id}" aria-label="Togli">✕</button></div>`).join('');
   const render=()=>{
     if(st.target!=='main'&&!findBlk(st.prog,st.target))st.target='main';
     $('#list').innerHTML=rl(st.prog);
     $('#prog').classList.toggle('tgt',st.target==='main');
-    $('#where').textContent=st.target==='main'?'I nuovi blocchi vanno nel programma principale.':'I nuovi blocchi vanno DENTRO il Ripeti evidenziato. Clicca sullo sfondo del programma per tornare fuori.';
+    const tb=st.target==='main'?null:findBlk(st.prog,st.target);
+    $('#where').textContent=tb?`I nuovi blocchi vanno DENTRO "${tb.t==='L'?'Ripeti':BL[tb.t]}". Clicca sullo sfondo del programma per tornare fuori.`:'I nuovi blocchi vanno nel programma principale.';
     const n=count(st.prog);$('#mB').textContent=n;$('#mC').textContent=eur(-n*BLOCCO);$('#mU').textContent=eur(-st.urti*URTO);
   };
   render();
 
   $('#pal').onclick=e=>{const b=e.target.closest('[data-add]');if(!b||S.running)return;
-    if(count(st.prog)>=40){fb('Il programma è troppo lungo! Prova a usare Ripeti.','bad');return}
-    const t=b.dataset.add,blk={id:'b'+(++uid),t};if(t==='L'){blk.n=3;blk.body=[]}
-    findList(st.target).push(blk);if(t==='L')st.target=blk.id;fb('');render()};
+    if(count(st.prog)>=50){fb('Il programma è troppo lungo! Prova a usare Ripeti.','bad');return}
+    const t=b.dataset.add,blk={id:'b'+(++uid),t};if(CONT.includes(t)){blk.body=[];if(t==='L')blk.n=3}
+    findList(st.target).push(blk);if(blk.body)st.target=blk.id;fb('');render()};
   $('#prog').onclick=e=>{if(S.running)return;
     const d=e.target.closest('[data-del]'),inc=e.target.closest('[data-inc]'),dec=e.target.closest('[data-dec]');
     if(d){remove(st.prog,d.dataset.del);render();return}
     if(inc||dec){const b=findBlk(st.prog,(inc||dec).dataset[inc?'inc':'dec']);b.n=Math.max(2,Math.min(9,b.n+(inc?1:-1)));render();return}
     const t=e.target.closest('[data-target]');if(t){st.target=t.dataset.target;render()}};
   $('#undo').onclick=()=>{if(S.running)return;const l=findList(st.target);if(l.length)l.pop();else if(st.target!=='main'){remove(st.prog,st.target);st.target='main'}render()};
-  $('#clr').onclick=()=>{if(S.running)return;st.prog=[];st.target='main';render();reset();fb('')};
+  $('#clr').onclick=()=>{if(S.running)return;st.prog=[];st.target='main';render();reset(false);fb('')};
+  $('#fast').onclick=()=>{S.fast=!S.fast;$('#fast').setAttribute('aria-pressed',S.fast);$('#fast').classList.toggle('on',!!S.fast)};
+  if(S.fast){$('#fast').setAttribute('aria-pressed','true');$('#fast').classList.add('on')}
   $('#hintB').onclick=()=>{if(st.aiuti<L.hints.length){fb(L.hints[st.aiuti],'hint');st.aiuti++}else fb('Hai già usato tutti i suggerimenti: chiedi al tuo tutor!','hint')};
+
+  const lock=on=>[...document.querySelectorAll('#pal button,#undo,#clr,#run,#hintB')].forEach(b=>b.disabled=on);
+  const hl=b=>{document.querySelectorAll('.pb.run').forEach(e=>e.classList.remove('run'));const el=document.querySelector(`[data-bid="${b.id}"]`);if(el)el.classList.add('run');return el};
+  const wait=ms=>sleep(S.fast?ms*.35:ms);
 
   $('#run').onclick=async()=>{
     if(S.running)return;
     if(!st.prog.length){fb('Il programma è vuoto: aggiungi qualche blocco!','bad');return}
-    const steps=[];const flat=l=>l.forEach(b=>{if(b.t==='L')for(let k=0;k<b.n;k++)flat(b.body);else steps.push(b)});flat(st.prog);
-    S.running=true;[...document.querySelectorAll('#pal button,#undo,#clr,#run,#hintB')].forEach(b=>b.disabled=true);
-    reset();fb('Il robot sta eseguendo il programma...','');await sleep(300);
+    S.running=true;lock(true);
+    reset(!!L.rand);fb(L.rand?'I pacchi hanno cambiato posto! Il robot sta eseguendo il programma...':'Il robot sta eseguendo il programma...','');await wait(350);
     let azioni=0,esito=null,errEl=null;
-    for(const b of steps){
-      if(!S.running||!$('#bot'))return;
-      document.querySelectorAll('.pb.run').forEach(e=>e.classList.remove('run'));
-      const el=document.querySelector(`[data-bid="${b.id}"]`);if(el)el.classList.add('run');
-      azioni++;
-      if(b.t==='A'){const nx=R.x+DIRS[R.d][0],ny=R.y+DIRS[R.d][1];
-        if(nx<0||ny<0||nx>=W||ny>=H||L.shelves.includes(nx+','+ny)){esito='urto';errEl=el;break}
-        R.x=nx;R.y=ny;place()}
-      else if(b.t==='S'){R.d=(R.d+3)%4;R.rot-=90;place()}
-      else if(b.t==='D'){R.d=(R.d+1)%4;R.rot+=90;place()}
-      else if(b.t==='R'){const j=L.pk.findIndex(p=>p[0]===R.x&&p[1]===R.y);
-        if(j<0||R.presi.has(j)){esito='vuoto';errEl=el;break}
-        R.presi.add(j);R.carico++;$('#pk'+j).classList.add('gone')}
-      else if(b.t==='C'){
-        if(R.x!==L.dock[0]||R.y!==L.dock[1]){esito='nodock';errEl=el;break}
-        if(R.carico<L.pk.length){esito='nopacco';errEl=el;break}
-        esito='ok';break}
-      await sleep(380);
-    }
+    const exec=async list=>{
+      for(const b of list){
+        if(esito||!S.running||!$('#bot'))return;
+        const el=hl(b);
+        if(b.t==='L'){for(let k=0;k<b.n;k++){await exec(b.body);if(esito||!S.running)return}}
+        else if(b.t==='W'){let it=0;while(!suDock()){if(++it>60){esito='giro';errEl=el;return}hl(b);await wait(90);await exec(b.body);if(esito||!S.running)return}}
+        else if(b.t==='P'||b.t==='F'||b.t==='B'){
+          const [nx,ny]=davanti();
+          const ok=b.t==='P'?paccoQui()>=0:b.t==='F'?!bloccato(nx,ny):bloccato(nx,ny);
+          el&&el.classList.add(ok?'si':'no');await wait(110);el&&el.classList.remove('si','no');
+          if(ok)await exec(b.body);
+        }
+        else{
+          azioni++;
+          if(b.t==='A'){const [nx,ny]=davanti();if(bloccato(nx,ny)){esito='urto';errEl=el;return}R.x=nx;R.y=ny;place()}
+          else if(b.t==='S'){R.d=(R.d+3)%4;R.rot-=90;place()}
+          else if(b.t==='D'){R.d=(R.d+1)%4;R.rot+=90;place()}
+          else if(b.t==='R'){const j=paccoQui();if(j<0){esito='vuoto';errEl=el;return}R.presi.add(j);R.carico++;$('#pk'+j).classList.add('gone')}
+          else if(b.t==='C'){if(!suDock()){esito='nodock';errEl=el;return}if(R.carico<PK.length){esito='nopacco';errEl=el;return}esito='ok';return}
+          await wait(340);
+        }
+      }
+    };
+    await exec(st.prog);
+    if(!$('#bot'))return;
     document.querySelectorAll('.pb.run').forEach(e=>e.classList.remove('run'));
-    S.running=false;[...document.querySelectorAll('#pal button,#undo,#clr,#run,#hintB')].forEach(b=>b.disabled=false);
+    S.running=false;lock(false);
     if(errEl)errEl.classList.add('bad');
     if(esito==='ok')return done(azioni);
-    if(esito==='urto'){st.urti++;S.urti++;bot.classList.remove('crash');void bot.offsetWidth;bot.classList.add('crash');render();fb(`CRASH! Il robot ha urtato uno scaffale (−${URTO} € di riparazione). Correggi il blocco segnato in rosso.`,'bad')}
-    else if(esito==='vuoto')fb('Il robot ha provato a raccogliere, ma qui non c\'è nessun pacco. Controlla dove si trova.','bad');
+    if(esito==='urto'){st.urti++;S.urti++;bot.classList.remove('crash');void bot.offsetWidth;bot.classList.add('crash');render();fb(`CRASH! Il robot ha urtato qualcosa (−${URTO} € di riparazione). Correggi il blocco segnato in rosso.`,'bad')}
+    else if(esito==='vuoto')fb('Il robot ha provato a raccogliere, ma qui non c\'è nessun pacco.'+(L.rand?' Ricorda: i pacchi cambiano posto, usa il blocco "Se c\'è un pacco".':''),'bad');
     else if(esito==='nodock')fb('Il robot ha provato a consegnare, ma non è sulla zona gialla di spedizione.','bad');
-    else if(esito==='nopacco')fb('Il robot è alla spedizione ma a mani vuote: prima deve raccogliere il pacco!','bad');
-    else fb('Il programma è finito ma il pacco non è stato consegnato. Aggiungi i blocchi che mancano.','bad');
+    else if(esito==='nopacco')fb(`Il robot è alla spedizione ma ha solo ${R.carico} pacchi su ${PK.length}: prima deve raccoglierli tutti!`,'bad');
+    else if(esito==='giro')fb('Il robot gira a vuoto e non arriva mai alla spedizione. Controlla le regole dentro il Ripeti finché.','bad');
+    else fb('Il programma è finito ma i pacchi non sono stati consegnati. Aggiungi i blocchi che mancano.','bad');
   };
 
   function done(azioni){
-    const n=count(st.prog),ric=PREZZO*L.pk.length,cE=azioni*ENERGIA,cB=n*BLOCCO,cU=st.urti*URTO,cA=st.aiuti*AIUTO;
-    const utile=ric-cE-cB-cU-cA;S.totale+=utile;updHud();
-    const usaLoop=JSON.stringify(st.prog).includes('"t":"L"');
+    const n=count(st.prog),ric=PREZZO*PK.length,cE=azioni*ENERGIA,cB=n*BLOCCO,cU=st.urti*URTO,cA=st.aiuti*AIUTO;
+    const utile=ric-cE-cB-cU-cA;S.totale+=utile;S.fatti=i+1;S.liv=i+1;updHud();
+    const js=JSON.stringify(st.prog),usaLoop=js.includes('"t":"L"')||js.includes('"t":"W"');
     const o=document.createElement('div');o.className='win';
+    const last=i===LV.length-1;
     o.innerHTML=`<div class="winbox" role="dialog" aria-label="Ordine consegnato"><p class="ok">ORDINE CONSEGNATO!</p>
-      <table class="ce"><tr><td>Ricavo dalla vendita</td><td class="plus">+${ric} €</td></tr>
+      <table class="ce"><tr><td>Ricavo (${PK.length} ${PK.length>1?'pacchi':'pacco'})</td><td class="plus">+${ric} €</td></tr>
       <tr><td>Energia (${azioni} azioni)</td><td class="minus">−${cE} €</td></tr>
       <tr><td>Programmazione (${n} blocchi)</td><td class="minus">−${cB} €</td></tr>
       ${cU?`<tr><td>Riparazioni (${st.urti} urti)</td><td class="minus">−${cU} €</td></tr>`:''}
       ${cA?`<tr><td>Suggerimenti (${st.aiuti})</td><td class="minus">−${cA} €</td></tr>`:''}
       <tr class="tot"><td>Utile dell'ordine</td><td class="${utile>=0?'plus':'minus'}">${eur(utile)}</td></tr></table>
-      <p>${L.lezione}</p>${!usaLoop?'<p class="dim">Con il blocco Ripeti avresti usato meno blocchi e guadagnato di più.</p>':''}
-      <button id="next">${i<2?'Prossimo ordine':'Vedi il tuo attestato'}</button></div>`;
+      <p>${L.lezione}</p>${!usaLoop&&i<4?'<p class="dim">Con il blocco Ripeti avresti usato meno blocchi e guadagnato di più.</p>':''}
+      <div class="row"><button id="next">${last?'Vedi il tuo attestato':'Prossimo livello'}</button>${!last?'<button class="ghost" id="stop">Termina e salva</button>':''}</div></div>`;
     main.appendChild(o);const b=o.querySelector('#next');b.focus();
-    b.onclick=()=>{if(i<2)level(i+1);else{S.liv=3;showEnd()}};
+    b.onclick=()=>{if(!last)level(i+1);else showEnd()};
+    const sb=o.querySelector('#stop');if(sb)sb.onclick=showEnd;
   }
 }
 function fb(msg,type){const f=$('#fb');if(!f)return;f.textContent=msg;f.className='fb '+(type||'')}
@@ -533,7 +602,7 @@ async function showEnd(){
   main.innerHTML=`<section class="end"><div class="cert">
       <p class="lbl">Attestato di</p><h1>Programmatore di robot</h1>
       <p class="who" id="cn"></p>
-      <p style="font-size:17px">ha riprogrammato il robot RB-07 di Todi Logistics e consegnato tutti e 3 gli ordini.</p>
+      <p style="font-size:17px">ha riprogrammato il robot RB-07 di Todi Logistics superando ${S.fatti||0} livelli su 6.</p>
       <div class="stats"><div><b>${eur(r.punti)}</b><span>guadagno</span></div><div><b>${fmt(tempo)}</b><span>tempo</span></div><div><b>${r.urti}</b><span>urti</span></div></div>
       <p class="sig">Indirizzo SIA · Sistemi Informativi Aziendali · IIS Ciuffelli-Einaudi, Todi · ${oggi}</p></div>
     <div><p class="rank" id="rank">Invio il risultato alla classifica...</p>
