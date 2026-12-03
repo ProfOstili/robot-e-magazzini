@@ -202,6 +202,11 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 #lb li .lv{color:var(--dim);font-size:.75em;white-space:nowrap}
 .console{max-width:720px;display:grid;gap:16px}
 .console h1{font-size:clamp(32px,4vw,48px);color:var(--green)}
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:8px}
+.lvb{display:flex;align-items:center;gap:10px;text-align:left;background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.lvb b{font-family:"Chakra Petch";font-size:22px;color:var(--gold)}
+.lvb:hover{border-color:var(--green)}
+.ctl .sol{background:#2a2410;color:var(--gold);border-color:var(--gold)}
 .console .big{font-size:20px;margin:0 0 8px}.console .big b{color:var(--gold);font-size:30px}
 #lb li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto auto auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:clamp(17px,1.7vw,24px)}
 #lb li .p{font-family:"Chakra Petch";font-weight:700;color:var(--dim)}
@@ -461,6 +466,23 @@ const LV=[
 const CONE=`<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="35" rx="15" ry="3.5" fill="#000" opacity=".35"/><path d="M15 8 H25 L32 33 H8Z" fill="#f08a24" stroke="#5a2a00" stroke-width="2"/><path d="M13.5 15 H26.5 L28 21 H12Z" fill="#fff"/><path d="M11 26 H29 L30 30 H10Z" fill="#fff"/><rect x="5" y="32" width="30" height="4" rx="1" fill="#c4560b"/></svg>`;
 const FORK=`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="12" width="20" height="18" rx="3" fill="#f0c040" stroke="#3a2a00" stroke-width="2"/><rect x="10" y="5" width="12" height="10" fill="none" stroke="#3a2a00" stroke-width="2.5"/><rect x="26" y="8" width="3" height="26" fill="#3a4a44"/><rect x="29" y="30" width="9" height="3" fill="#3a4a44"/><circle cx="11" cy="32" r="4" fill="#1a1a1a"/><circle cx="23" cy="32" r="4" fill="#1a1a1a"/></svg>`;
 let uid=0;
+/* soluzioni migliori, per la modalità docente: ['L',n,[...]] ripeti, ['P'|'F'|'B'|'W',[...]] contenitori */
+const SOL=[
+ [['L',3,['A']],'R',['L',3,['A']],'C'],
+ [['L',3,['A']],'R','D',['L',6,['A']],'C'],
+ [['L',4,['A','S','A','D']],'R',['L',2,['A']],'C'],
+ ['A','A','R','S','A','D','A','A','R','D','A','A','C'],
+ [['L',6,['A',['P',['R']]]],'C'],
+ [['W',[['P',['R']],['F',['A']],['B',['D']]]],'C']
+];
+const costruisci=l=>l.map(x=>{if(typeof x==='string')return {id:'b'+(++uid),t:x};
+  if(x[0]==='L')return {id:'b'+(++uid),t:'L',n:x[1],body:costruisci(x[2])};
+  return {id:'b'+(++uid),t:x[0],body:costruisci(x[1])}});
+function startDocente(i){
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  S={nome:'Docente',start:Date.now(),totale:0,liv:0,urti:0,fatti:0,fast:false,blocchi:0,azioni:0,aiuti:0,esec:0,id:'docente',coda:Promise.resolve(),docente:true};
+  hudOn();level(i);
+}
 function level(i){
   clearScreen();
   const L=LV[i];S.liv=i;S.running=false;updHud();
@@ -479,7 +501,7 @@ function level(i){
         <div class="pal" id="pal">${L.blocks.map(t=>`<button class="blk t${t}" data-add="${t}">${BL[t]}${nuovi.includes(t)?'<em class="nuovo">NUOVO</em>':''}</button>`).join('')}</div>
         <div class="prog tgt" id="prog" data-target="main"><span class="start">Quando premi Esegui</span><div class="list" id="list"></div></div>
         <p class="where" id="where"></p>
-        <div class="ctl"><button class="go" id="run">▶ Esegui</button><button class="sec" id="fast" aria-pressed="false">⏩ Veloce</button><button class="sec" id="undo">Togli l'ultimo</button><button class="sec" id="clr">Svuota</button></div>
+        <div class="ctl"><button class="go" id="run">▶ Esegui</button><button class="sec" id="fast" aria-pressed="false">⏩ Veloce</button><button class="sec" id="undo">Togli l'ultimo</button><button class="sec" id="clr">Svuota</button>${S.docente?'<button class="sec sol" id="sol">Carica soluzione</button>':''}</div>
         <p id="fb" class="fb" aria-live="polite"></p>
       </div>
     </div></section>`;
@@ -543,6 +565,7 @@ function level(i){
     const t=e.target.closest('[data-target]');if(t){st.target=t.dataset.target;render()}};
   $('#undo').onclick=()=>{if(S.running)return;const l=findList(st.target);if(l.length)l.pop();else if(st.target!=='main'){remove(st.prog,st.target);st.target='main'}render()};
   $('#clr').onclick=()=>{if(S.running)return;st.prog=[];st.target='main';render();reset(false);fb('')};
+  const solB=$('#sol');if(solB)solB.onclick=()=>{if(S.running)return;st.prog=costruisci(SOL[i]);st.target='main';render();reset(false);fb('Soluzione migliore caricata: premi Esegui per vederla.','hint')};
   $('#fast').onclick=()=>{S.fast=!S.fast;$('#fast').setAttribute('aria-pressed',S.fast);$('#fast').classList.toggle('on',!!S.fast)};
   if(S.fast){$('#fast').setAttribute('aria-pressed','true');$('#fast').classList.add('on')}
   $('#hintB').onclick=()=>{if(st.aiuti<L.hints.length){fb(L.hints[st.aiuti],'hint');st.aiuti++;S.aiuti++}else fb('Hai già usato tutti i suggerimenti: chiedi al tuo tutor!','hint')};
@@ -632,7 +655,7 @@ async function inviaRisultato(r){
 /* salva i progressi del giocatore: stessa riga del foglio (stesso id), un invio alla volta e in ordine */
 function datiGiocatore(){return {id:S.id,nome:S.nome,punti:S.totale,tempo:Math.round((Date.now()-S.start)/1000),urti:S.urti,blocchi:S.blocchi,azioni:S.azioni,aiuti:S.aiuti,livelli:S.fatti||0,esec:S.esec}}
 function salvaProgressi(){
-  if(!URL_C||!S)return Promise.resolve();
+  if(!URL_C||!S||S.docente)return Promise.resolve();
   const r=datiGiocatore();
   S.coda=S.coda.catch(()=>{}).then(()=>inviaRisultato(r));
   return S.coda;
@@ -656,6 +679,7 @@ async function showEnd(){
       <button id="again">Nuovo tecnico</button></div></section>`;
   $('#cn').textContent=S.nome;$('#again').onclick=showHome;window.scrollTo(0,0);
   const say=t=>{const rk=$('#rank');if(rk)rk.textContent=t};
+  if(S.docente)return say('Modalità docente: questo risultato non va in classifica.');
   if(!URL_C)return say('Classifica non ancora collegata: mostra questa schermata al tuo tutor.');
   try{
     await salvaProgressi();
@@ -738,11 +762,15 @@ function showConsole(){
       <form id="zf" class="card"><label for="grp" class="lbl">Nome del gruppo che ha appena giocato (facoltativo)</label>
         <input id="grp" maxlength="40" placeholder="Es. 3ª B Media Todi, 2 dicembre"><div class="row" style="margin-top:12px"><button class="danger" id="zb">Archivia e azzera la classifica</button></div>
         <p id="zmsg" class="fb" aria-live="polite"></p></form>
+      <div class="card"><p class="lbl">Prova i livelli</p><p class="dim" style="margin:0 0 12px">Apri un livello direttamente. In modalità docente i risultati non vanno in classifica e c'è il pulsante <b>Carica soluzione</b>.</p>
+        <div class="lvgrid" id="lvgrid"></div></div>
       <p><a href="#classifica">Apri la classifica</a> · <a href="#">Torna al gioco</a></p>
     </div></section>`;
   const conta=async()=>{try{const l=await leggiClassifica();$('#cN').textContent=l.length}catch(e){$('#cN').textContent='?'}};
   if(!URL_C){$('#pmsg').textContent='Classifica non collegata: manca l\'indirizzo in config.js.';$('#cx').hidden=true;return}
   conta();
+  $('#lvgrid').innerHTML=LV.map((L,k)=>`<button class="lvb" data-lv="${k}"><b>${k+1}</b><span>${L.nome}</span></button>`).join('');
+  $('#lvgrid').onclick=e=>{const b=e.target.closest('[data-lv]');if(b)startDocente(+b.dataset.lv)};
   let armed=false;
   $('#zf').onsubmit=async e=>{e.preventDefault();const b=$('#zb'),m=$('#zmsg');
     if(!armed){armed=true;b.textContent='Sicuro? Clicca ancora per azzerare';setTimeout(()=>{armed=false;if(b.isConnected)b.textContent='Archivia e azzera la classifica'},5000);return}
