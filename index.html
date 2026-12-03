@@ -442,12 +442,12 @@ const BL={A:'Avanti',S:'Gira a sinistra',D:'Gira a destra',R:'Raccogli',C:'Conse
 const CONT='LPFBW';
 const LV=[
  {nome:'Primo ordine',intro:'Il pacco è nella corsia, dritto davanti al robot. Raccoglilo e portalo alla zona gialla di spedizione.',
-  start:[0,2,1],pk:[[3,2]],dock:[6,2],ost:[],blocks:BASE,
+  start:[0,2,1],pk:[[3,2]],dock:[6,2],ost:[],blocks:['A','S','D','R','C'],
   shelves:[...range(0,6).map(x=>x+',1'),...range(0,6).map(x=>x+',3')],
-  hints:['Il robot deve andare avanti 3 volte, raccogliere il pacco, andare avanti altre 3 volte e consegnare.','Prova il blocco Ripeti 3 volte con dentro Avanti: spendi meno in blocchi.'],
+  hints:['Il robot deve andare avanti 3 volte, raccogliere il pacco, andare avanti altre 3 volte e consegnare.','Soluzione: Avanti, Avanti, Avanti, Raccogli, Avanti, Avanti, Avanti, Consegna.'],
   lezione:'Un <b>programma</b> è una sequenza di istruzioni eseguite in ordine, una dopo l\'altra. Il computer fa esattamente quello che scrivi, né più né meno.'},
- {nome:'La curva',intro:'Il pacco è in fondo alla corsia di sinistra. Dopo averlo raccolto il robot deve girare per arrivare alla spedizione.',
-  start:[0,4,0],pk:[[0,1]],dock:[6,1],ost:[],blocks:BASE,
+ {nome:'La curva',intro:'Il pacco è in fondo alla corsia di sinistra. Dopo averlo raccolto il robot deve girare per arrivare alla spedizione. Arriva il blocco Ripeti: fa la stessa cosa più volte, e ogni blocco in meno è un risparmio.',
+  start:[0,4,0],pk:[[0,1]],dock:[6,1],ost:[],blocks:BASE,nuovi:['L'],
   shelves:[...range(1,6).flatMap(x=>[x+',2',x+',3',x+',4'])],
   hints:['Sali di 3 caselle, raccogli il pacco, poi gira a destra.','Dopo la curva servono 6 passi avanti: mettili dentro un Ripeti.'],
   lezione:'Girare non sposta il robot: cambia solo la direzione in cui guarda. Pensare dal punto di vista della macchina è il primo segreto di chi programma.'},
@@ -477,7 +477,7 @@ const FORK=`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="12" width
 let uid=0;
 /* soluzioni migliori, per la modalità docente: ['L',n,[...]] ripeti, ['P'|'F'|'B'|'W',[...]] contenitori */
 const SOL=[
- [['L',3,['A']],'R',['L',3,['A']],'C'],
+ ['A','A','A','R','A','A','A','C'],
  [['L',3,['A']],'R','D',['L',6,['A']],'C'],
  [['L',4,['A','S','A','D']],'R',['L',2,['A']],'C'],
  ['A','A','R','S','A','D','A','A','R','D','A','A','C'],
@@ -640,7 +640,7 @@ function level(i){
       ${cU?`<tr><td>Riparazioni (${st.urti} urti)</td><td class="minus">−${cU} €</td></tr>`:''}
       ${cA?`<tr><td>Suggerimenti (${st.aiuti})</td><td class="minus">−${cA} €</td></tr>`:''}
       <tr class="tot"><td>Utile dell'ordine</td><td class="${utile>=0?'plus':'minus'}">${eur(utile)}</td></tr></table>
-      <p>${L.lezione}</p>${!usaLoop&&i<4?'<p class="dim">Con il blocco Ripeti avresti usato meno blocchi e guadagnato di più.</p>':''}
+      <p>${L.lezione}</p>${!usaLoop&&i>0&&i<4?'<p class="dim">Con il blocco Ripeti avresti usato meno blocchi e guadagnato di più.</p>':''}
       <div class="row"><button id="next">${last?'Vedi il tuo attestato':'Prossimo livello'}</button>${!last?'<button class="ghost" id="stop">Termina e salva</button>':''}</div></div>`;
     main.appendChild(o);const b=o.querySelector('#next');b.focus();
     b.onclick=()=>{if(!last)level(i+1);else showEnd()};
