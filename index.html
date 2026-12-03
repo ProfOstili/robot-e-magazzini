@@ -129,7 +129,12 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 .loop .cnt button{background:#1d1500;color:var(--bL);min-height:30px;width:30px;padding:0;font-size:18px}
 .loop .cnt b{background:#fff;color:#1d1500;border-radius:5px;padding:2px 9px}
 .inner{margin:0 0 0 18px;background:#06120d;border:2px dashed #6b5a14;border-radius:0 0 0 8px;padding:6px;min-height:46px;cursor:pointer}
-.inner .empty{color:#8a7a3a;font-size:13px;padding:6px}
+.cursor{border:2px dashed var(--gold);color:var(--gold);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.enterb{width:100%;background:rgba(0,0,0,.35);color:#fff;border:1px dashed rgba(255,255,255,.55);min-height:36px;padding:6px 10px;font-size:13px;text-align:left}
+.enterb:hover{background:rgba(0,0,0,.55)}
+.exitb{width:100%;background:#06120d;color:var(--gold);border:2px solid var(--gold);min-height:38px;padding:6px 10px;font-size:14px;font-weight:800;margin-top:2px}
+.where.dentro{background:#2a2410;border:1px solid var(--gold);border-radius:8px;padding:8px 12px;font-weight:700}
 .where{font-size:14px;color:var(--gold);margin:8px 0 0}
 .hend{margin-left:auto;min-height:36px;padding:6px 14px;font-size:14px}
 .cPkg{}
@@ -505,15 +510,21 @@ function level(i){
   const findList=id=>id==='main'?st.prog:((findBlk(st.prog,id)||{}).body||st.prog);
   const remove=(l,id)=>{const k=l.findIndex(b=>b.id===id);if(k>=0){l.splice(k,1);return true}return l.some(b=>b.body&&remove(b.body,id))};
   const head=b=>b.t==='L'?`Ripeti<span class="cnt"><button data-dec="${b.id}" aria-label="Meno">−</button><b>${b.n}</b><button data-inc="${b.id}" aria-label="Più">+</button></span>volte`:BL[b.t];
+  const nomeC=b=>b.t==='L'?'Ripeti':BL[b.t];
+  const CUR='<div class="cursor">▶ il prossimo blocco va qui</div>';
+  const parentOf=(id,l=st.prog,par='main')=>{for(const b of l){if(b.id===id)return par;if(b.body){const r=parentOf(id,b.body,b.id);if(r)return r}}return null};
   const rl=l=>l.map(b=>b.body
-    ?`<div class="cont c${b.t}" data-id="${b.id}"><div class="pb" data-bid="${b.id}"><span>${head(b)}</span><button class="x" data-del="${b.id}" aria-label="Togli">✕</button></div><div class="inner${st.target===b.id?' tgt':''}" data-target="${b.id}"><div class="list">${b.body.length?rl(b.body):'<div class="empty">Clicca qui, poi aggiungi i blocchi da mettere dentro</div>'}</div></div></div>`
+    ?`<div class="cont c${b.t}" data-id="${b.id}"><div class="pb" data-bid="${b.id}"><span>${head(b)}</span><button class="x" data-del="${b.id}" aria-label="Togli">✕</button></div><div class="inner${st.target===b.id?' tgt':''}" data-target="${b.id}"><div class="list">${rl(b.body)}${st.target===b.id
+        ?CUR+`<button class="exitb" data-exit="${b.id}">✓ Fatto: esci da “${nomeC(b)}”</button>`
+        :`<button class="enterb" data-enter="${b.id}">＋ Aggiungi blocchi qui dentro</button>`}</div></div></div>`
     :`<div class="pb blk t${b.t}" data-bid="${b.id}"><span>${BL[b.t]}</span><button class="x" data-del="${b.id}" aria-label="Togli">✕</button></div>`).join('');
   const render=()=>{
     if(st.target!=='main'&&!findBlk(st.prog,st.target))st.target='main';
-    $('#list').innerHTML=rl(st.prog);
+    $('#list').innerHTML=rl(st.prog)+(st.target==='main'?CUR:'');
     $('#prog').classList.toggle('tgt',st.target==='main');
     const tb=st.target==='main'?null:findBlk(st.prog,st.target);
-    $('#where').textContent=tb?`I nuovi blocchi vanno DENTRO "${tb.t==='L'?'Ripeti':BL[tb.t]}". Clicca sullo sfondo del programma per tornare fuori.`:'I nuovi blocchi vanno nel programma principale.';
+    const w=$('#where');w.className='where'+(tb?' dentro':'');
+    w.textContent=tb?`Stai mettendo i blocchi DENTRO “${nomeC(tb)}”. Quando hai finito premi “✓ Fatto: esci”.`:'Stai mettendo i blocchi nel programma principale. Il triangolo ▶ ti mostra dove va il prossimo.';
     const n=count(st.prog);$('#mB').textContent=n;$('#mC').textContent=eur(-n*BLOCCO);$('#mU').textContent=eur(-st.urti*URTO);
   };
   render();
@@ -526,6 +537,9 @@ function level(i){
     const d=e.target.closest('[data-del]'),inc=e.target.closest('[data-inc]'),dec=e.target.closest('[data-dec]');
     if(d){remove(st.prog,d.dataset.del);render();return}
     if(inc||dec){const b=findBlk(st.prog,(inc||dec).dataset[inc?'inc':'dec']);b.n=Math.max(2,Math.min(9,b.n+(inc?1:-1)));render();return}
+    const ex=e.target.closest('[data-exit]'),en=e.target.closest('[data-enter]');
+    if(ex){st.target=parentOf(ex.dataset.exit)||'main';render();return}
+    if(en){st.target=en.dataset.enter;render();return}
     const t=e.target.closest('[data-target]');if(t){st.target=t.dataset.target;render()}};
   $('#undo').onclick=()=>{if(S.running)return;const l=findList(st.target);if(l.length)l.pop();else if(st.target!=='main'){remove(st.prog,st.target);st.target='main'}render()};
   $('#clr').onclick=()=>{if(S.running)return;st.prog=[];st.target='main';render();reset(false);fb('')};
@@ -582,7 +596,7 @@ function level(i){
 
   function done(azioni){
     const n=count(st.prog),ric=PREZZO*PK.length,cE=azioni*ENERGIA,cB=n*BLOCCO,cU=st.urti*URTO,cA=st.aiuti*AIUTO;
-    const utile=ric-cE-cB-cU-cA;S.totale+=utile;S.fatti=i+1;S.blocchi+=n;S.azioni+=azioni;S.liv=i+1;updHud();salvaProgressi();
+    const utile=ric-cE-cB-cU-cA;S.totale+=utile;S.fatti=i+1;S.blocchi+=n;S.azioni+=azioni;S.liv=i+1;updHud();salvaProgressi().catch(()=>{});
     const js=JSON.stringify(st.prog),usaLoop=js.includes('"t":"L"')||js.includes('"t":"W"');
     const o=document.createElement('div');o.className='win';
     const last=i===LV.length-1;
