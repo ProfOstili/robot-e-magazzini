@@ -182,23 +182,29 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 /* board */
 .board header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:20px}
 .board h1{font-size:clamp(34px,5vw,60px);color:var(--green)}
-.count{font-size:18px}
+.count{font-size:clamp(18px,1.4vw,24px);margin:0}
 .count b{font-family:"Chakra Petch";font-size:clamp(36px,5vw,60px);color:var(--gold);margin-right:8px}
 #lb{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-@media(min-width:1000px){.bgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.bgrid{display:grid;gap:24px;align-items:start}
-.tots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
-.tots div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
-.tots b{display:block;font-family:"Chakra Petch";font-size:clamp(24px,2.6vw,36px);color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
-.tots span{color:var(--dim);font-size:14px}
-.awards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.aw{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:8px;padding:10px 14px}
-.aw h3{font-size:clamp(17px,1.6vw,21px);color:var(--green)}
-.aw .cosa{margin:2px 0 6px;font-size:13px;color:var(--dim)}
-.aw .chi{margin:0;font-weight:800;font-size:clamp(17px,1.6vw,22px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.aw .val{margin:0;font-size:14px;color:var(--gold)}
+.lim main{max-width:1700px;padding-block:10px 12px}
+.board{display:flex;flex-direction:column;gap:14px}
+.board header{margin-bottom:0!important}
+.board h1{font-size:clamp(30px,3.4vw,54px)!important}
+.btop{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;height:clamp(300px,41svh,560px)}
+.lbbox{overflow-y:auto;background:#03100a;border:2px solid var(--line);border-radius:12px;padding:10px;scrollbar-color:var(--line) transparent}
+.tots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:14px}
+.tots div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 18px;display:flex;flex-direction:column;justify-content:center}
+.tots b{display:block;font-family:"Chakra Petch";font-size:clamp(36px,4.2vw,72px);line-height:1;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tots span{color:var(--dim);font-size:clamp(15px,1.3vw,20px);margin-top:6px}
+.awards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.aw{background:var(--panel2);border:1px solid var(--line);border-left:5px solid var(--green);border-radius:12px;padding:12px 16px}
+.aw h3{font-size:clamp(19px,1.7vw,28px);color:var(--green)}
+.aw .cosa{margin:2px 0 6px;font-size:clamp(13px,1.05vw,17px);color:var(--dim)}
+.aw .chi{margin:0;font-weight:800;font-size:clamp(20px,1.9vw,32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aw .val{margin:0;font-size:clamp(14px,1.2vw,19px);color:var(--gold)}
 .aw.none{border-left-color:var(--line);opacity:.6}
 .aw.none .chi{font-weight:400;color:var(--dim)}
+.board .foot{margin:0;font-size:14px}
+@media(max-width:1000px){.btop{grid-template-columns:1fr;height:auto}.lbbox{height:380px}.awards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #lb li .lv{color:var(--dim);font-size:.75em;white-space:nowrap}
 .console{max-width:720px;display:grid;gap:16px}
 .console h1{font-size:clamp(32px,4vw,48px);color:var(--green)}
@@ -208,7 +214,7 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 .lvb:hover{border-color:var(--green)}
 .ctl .sol{background:#2a2410;color:var(--gold);border-color:var(--gold)}
 .console .big{font-size:20px;margin:0 0 8px}.console .big b{color:var(--gold);font-size:30px}
-#lb li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto auto auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:clamp(17px,1.7vw,24px)}
+#lb li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto auto auto;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 16px;font-size:clamp(20px,2vw,34px)}
 #lb li .p{font-family:"Chakra Petch";font-weight:700;color:var(--dim)}
 #lb li .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lb li .pt{color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -254,7 +260,7 @@ const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({c
 const PREZZO=50,ENERGIA=1,BLOCCO=2,URTO=10,AIUTO=5;
 let S=null,hudTimer=null,keyHandler=null,lbUnsub=null;
 document.addEventListener('keydown',e=>{if(keyHandler)keyHandler(e)});
-function clearScreen(){keyHandler=null;if(lbUnsub){lbUnsub();lbUnsub=null}if(S)S.running=false}
+function clearScreen(){document.body.classList.remove('lim');keyHandler=null;if(lbUnsub){lbUnsub();lbUnsub=null}if(S)S.running=false}
 const TITOLO=document.title;
 function route(){clearScreen();const h=location.hash;
   document.title=h==='#classifica'?'Classifica ReM':h==='#console'?'Console - ReM':TITOLO;
@@ -701,17 +707,16 @@ function renderLB(){
   const L=lastList;
   $('#lbN').textContent=L.length;ol.textContent='';
   if(!L.length){const p=document.createElement('p');p.className='empty';p.textContent='Ancora nessun tecnico. Il primo che consegna gli ordini apparirà qui.';ol.appendChild(p)}
-  L.slice(0,12).forEach((r,i)=>{
+  L.forEach((r,i)=>{
     const li=document.createElement('li');if(i<3)li.className='r'+(i+1);
     const c=(cls,t)=>{const s=document.createElement('span');s.className=cls;s.textContent=t;li.appendChild(s)};
     c('p',(i+1)+'°');c('nm',r.nome);c('lv',r.livelli?r.livelli+'/6':'');c('pt',eur(r.punti));c('tm',fmt(r.tempo||0));
     ol.appendChild(li);
   });
-  if(L.length>12){const p=document.createElement('p');p.className='dim';p.textContent='e altri '+(L.length-12)+' tecnici';ol.appendChild(p)}
   renderStats();
 }
 function renderStats(){
-  const box=$('#stats');if(!box)return;
+  const tb=$('#tots'),ab=$('#awards');if(!tb||!ab)return;
   const L=lastList,sum=k=>L.reduce((n,r)=>n+(r[k]||0),0);
   const tot=[['Blocchi usati in tutto',sum('blocchi')],['Pacchi consegnati',L.reduce((n,r)=>n+PACCHI_CUM[Math.min(6,r.livelli||0)],0)],['Urti contro scaffali',sum('urti')],['Guadagno di tutti',eur(sum('punti'))]];
   const conLiv=L.filter(r=>r.livelli>0);
@@ -719,18 +724,17 @@ function renderStats(){
   const premi=[
     ['Il Minimalista','meno blocchi per livello',best(conLiv,r=>-(r.blocchi/r.livelli)),v=>(-v).toFixed(1).replace('.',',')+' blocchi a livello'],
     ['Lo Scrittore di romanzi','più blocchi per livello',best(conLiv,r=>r.blocchi/r.livelli),v=>v.toFixed(1).replace('.',',')+' blocchi a livello'],
-    ['Il Demolitore','più urti contro scaffali e coni',best(L,r=>r.urti,1),v=>v+(v===1?' urto':' urti')],
+    ['Il Demolitore','più urti contro scaffali e ostacoli',best(L,r=>r.urti,1),v=>v+(v===1?' urto':' urti')],
     ['Il Fulmine','meno tempo per livello',best(conLiv,r=>-(r.tempo/r.livelli)),v=>fmt(-v)+' a livello'],
     ['Il Testardo','ha premuto Esegui più volte',best(L,r=>r.esec,1),v=>v+' esecuzioni'],
     ['Telefona a casa','più suggerimenti chiesti',best(L,r=>r.aiuti,1),v=>v+(v===1?' suggerimento':' suggerimenti')],
-    ['Il Mangia-batterie','robot che ha consumato più energia',best(L,r=>r.azioni,1),v=>v+' azioni'],
+    ['Il Mangia-batterie','più energia consumata dal robot',best(L,r=>r.azioni,1),v=>v+' azioni'],
     ['Pilota perfetto','più livelli senza mai urtare',best(L.filter(r=>!r.urti),r=>r.livelli,1),v=>v+(v===1?' livello':' livelli')+', 0 urti']
   ];
-  box.textContent='';
-  const t=document.createElement('div');t.className='tots';
+  tb.textContent='';ab.textContent='';
+  const t=tb;
   tot.forEach(([l,v])=>{const d=document.createElement('div');const b=document.createElement('b');b.textContent=v;const s=document.createElement('span');s.textContent=l;d.append(b,s);t.appendChild(d)});
-  box.appendChild(t);
-  const g=document.createElement('div');g.className='awards';
+  const g=ab;
   premi.forEach(([titolo,cosa,w,f])=>{
     const d=document.createElement('div');d.className='aw'+(w?'':' none');
     const h=document.createElement('h3');h.textContent=titolo;
@@ -739,13 +743,14 @@ function renderStats(){
     const v=document.createElement('p');v.className='val';v.textContent=w?f(w[1]):'';
     d.append(h,c,n,v);g.appendChild(d);
   });
-  box.appendChild(g);
 }
 function showBoard(){
   hudOff();S=null;
-  main.innerHTML=`<section class="board"><header><h1>Classifica<br>Robot e Magazzini</h1><p class="count"><b id="lbN">0</b>tecnici hanno riprogrammato il robot</p></header>
-    <div class="bgrid"><div><ol id="lb"></ol><p id="lbState" class="dim" aria-live="polite"></p></div><div id="stats"></div></div>
-    <p class="dim" style="margin-top:24px">Si aggiorna da sola ogni 5 secondi. <a href="#">Torna al gioco</a></p></section>`;
+  document.body.classList.add('lim');
+  main.innerHTML=`<section class="board"><header><h1>Classifica Robot e Magazzini</h1><p class="count"><b id="lbN">0</b>tecnici hanno riprogrammato il robot</p></header>
+    <div class="btop"><div class="lbbox" id="lbbox"><ol id="lb"></ol><p id="lbState" class="dim" aria-live="polite"></p></div><div class="tots" id="tots"></div></div>
+    <div class="awards" id="awards"></div>
+    <p class="dim foot">Si aggiorna da sola ogni 5 secondi. <a href="#">Torna al gioco</a></p></section>`;
   const st=$('#lbState');
   if(!URL_C){st.textContent='Classifica non ancora collegata: inserisci l\'indirizzo dell\'Apps Script nel file config.js.';return}
   st.textContent='Collegamento alla classifica...';
