@@ -92,14 +92,32 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 .shelf{background:#173a63;border-color:#0f2a49}
 .shelf::before,.shelf::after{content:"";position:absolute;left:8%;right:8%;height:12%;background:#2d6aa8;border-radius:2px}
 .shelf::before{top:24%}.shelf::after{top:60%}
-.dock{background:repeating-linear-gradient(45deg,#e8b923 0 8px,#1a1608 8px 16px)}
-.dock span{position:absolute;inset:18%;background:#1a1608;color:var(--gold);display:grid;place-items:center;font:800 clamp(8px,1.1vw,12px) "JetBrains Mono",monospace;border-radius:4px;text-align:center}
+.dock{background:repeating-linear-gradient(45deg,#e8b923 0 8px,#1a1608 8px 16px);background-size:22.63px 22.63px;animation:nastro 1.2s linear infinite;container-type:inline-size}
+@keyframes nastro{to{background-position:22.63px 0}}
+.dock span{position:absolute;inset:30% 5%;background:#1a1608;color:var(--gold);display:grid;place-items:center;font:800 11.5cqw/1 "JetBrains Mono",monospace;letter-spacing:-.03em;white-space:nowrap;border-radius:4px;text-align:center}
 .pk{position:absolute;width:var(--cw);height:var(--ch);display:grid;place-items:center;transition:opacity .25s,transform .25s}
-.pk svg{width:56%;height:56%}
+.pk svg{width:56%;height:56%;animation:scuoti 3.4s ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes scuoti{0%,82%,100%{transform:none}85%{transform:rotate(-9deg) translateY(-3px)}88%{transform:rotate(8deg)}91%{transform:rotate(-6deg)}94%{transform:rotate(3deg)}}
 .pk.gone{opacity:0;transform:scale(.3) translateY(-20px)}
 .bot{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);transition:transform .32s ease-in-out;z-index:3}
 .bot svg{width:100%;height:100%;transition:transform .32s ease-in-out}
 .bot.crash svg{animation:crash .4s}
+.eye{transform-box:fill-box;transform-origin:center;animation:sbatti 4.2s infinite}
+@keyframes sbatti{0%,92%,100%{transform:none}95%{transform:scaleY(.1)}}
+.trail{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);pointer-events:none;z-index:1;animation:svanisci 2.6s ease-in forwards}
+.trail i{position:absolute;top:-6%;bottom:-6%;width:8%;border-radius:2px;background:repeating-linear-gradient(0deg,rgba(170,220,190,.5) 0 5px,transparent 5px 10px)}
+.trail i:first-child{left:12%}.trail i:last-child{right:12%}
+@keyframes svanisci{from{opacity:1}to{opacity:0}}
+.float{position:absolute;width:var(--cw);text-align:center;font:800 clamp(14px,1.6vw,22px) "Chakra Petch",sans-serif;pointer-events:none;z-index:6;animation:sali 1.3s ease-out forwards;text-shadow:0 2px 6px #000}
+.float.plus{color:var(--green)}.float.minus{color:var(--red)}
+@keyframes sali{from{transform:translateY(0);opacity:1}to{transform:translateY(-120%);opacity:0}}
+.bot .carico.consegna .cbox{animation:vola .6s ease-in forwards}
+@keyframes vola{to{transform:translateY(60%) scale(.3);opacity:0}}
+.bot.festa svg{animation:salta .5s ease-in-out 2}
+@keyframes salta{50%{translate:0 -12%}}
+.ost svg{animation:lampeggia 1.6s ease-in-out infinite}
+@keyframes lampeggia{50%{filter:drop-shadow(0 0 6px #f08a24)}}
+
 .bot .carico{position:absolute;left:27%;width:46%;bottom:40%;display:flex;flex-direction:column-reverse;align-items:center;pointer-events:none;z-index:2}
 .bot .carico .cbox{width:100%;aspect-ratio:1;margin-top:-62%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5));animation:lift .35s ease-out}
 .bot .carico .cbox:last-child{margin-top:0}
@@ -231,7 +249,6 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 .danger{background:var(--red);color:#1a0402;margin-top:12px}
 .empty{color:var(--dim);font-size:20px;padding:30px 0}
 @media(max-width:600px){#lb li{grid-template-columns:2em minmax(0,1fr) auto;font-size:17px}#lb li .tm,#lb li .lv{display:none}.awards,.tots{grid-template-columns:1fr}.money b{font-size:17px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script src="config.js"></script>
 </head>
@@ -280,7 +297,7 @@ function updHud(){
   if(!armed){armed=true;he.textContent='Sicuro? Clicca ancora';clearTimeout(tm);tm=setTimeout(()=>{armed=false;he.textContent='Termina e salva'},4000);return}
   armed=false;he.textContent='Termina e salva';S.running=false;showEnd()};}
 /* robot disegnato verso l'alto (Nord) */
-const ROBOT=`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="16" y="22" width="68" height="62" rx="14" fill="#e9eef0" stroke="#0b1d15" stroke-width="4"/><rect x="8" y="34" width="10" height="38" rx="4" fill="#3a4a44"/><rect x="82" y="34" width="10" height="38" rx="4" fill="#3a4a44"/><rect x="26" y="30" width="48" height="24" rx="8" fill="#0b1d15"/><circle cx="40" cy="42" r="6" fill="#3dff8f"/><circle cx="60" cy="42" r="6" fill="#3dff8f"/><rect x="34" y="62" width="32" height="12" rx="3" fill="#f0c040"/><path d="M50 4 L64 20 H36Z" fill="#f08a24" stroke="#0b1d15" stroke-width="3"/></svg>`;
+const ROBOT=`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="16" y="22" width="68" height="62" rx="14" fill="#e9eef0" stroke="#0b1d15" stroke-width="4"/><rect x="8" y="34" width="10" height="38" rx="4" fill="#3a4a44"/><rect x="82" y="34" width="10" height="38" rx="4" fill="#3a4a44"/><rect x="26" y="30" width="48" height="24" rx="8" fill="#0b1d15"/><circle class="eye" cx="40" cy="42" r="6" fill="#3dff8f"/><circle class="eye" cx="60" cy="42" r="6" fill="#3dff8f"/><rect x="34" y="62" width="32" height="12" rx="3" fill="#f0c040"/><path d="M50 4 L64 20 H36Z" fill="#f08a24" stroke="#0b1d15" stroke-width="3"/></svg>`;
 const BOX=`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="6" width="34" height="30" rx="3" fill="#c98a4b" stroke="#5c3a17" stroke-width="2.5"/><rect x="16" y="6" width="8" height="30" fill="#e7c08a"/><path d="M3 15 H37" stroke="#5c3a17" stroke-width="2"/></svg>`;
 
 /* ---------- HOME ---------- */
@@ -518,16 +535,19 @@ function level(i){
   const wh=$('#wh');
   let cells='';
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+','+y;const sh=L.shelves.includes(k),dk=L.dock[0]===x&&L.dock[1]===y,o=L.ost.includes(k);
-    cells+=`<div class="cell${sh?' shelf':''}${dk?' dock':''}${o?' ost':''}">${dk?'<span>SPEDI<br>ZIONE</span>':''}${o?(i===5?FORK:CONE):''}</div>`}
+    cells+=`<div class="cell${sh?' shelf':''}${dk?' dock':''}${o?' ost':''}">${dk?'<span>SPEDIZIONE</span>':''}${o?(i===5?FORK:CONE):''}</div>`}
   wh.innerHTML=cells+`<div id="pks"></div><div class="bot" id="bot">${ROBOT}<div class="carico" id="carico"></div></div>`;
   const bot=$('#bot'),botSvg=bot.querySelector('svg');
+  const scia=(x,y,d)=>{const t=document.createElement('div');t.className='trail';t.style.transform=`translate(${x*100}%,${y*100}%) rotate(${d*90}deg)`;t.innerHTML='<i></i><i></i>';wh.appendChild(t);setTimeout(()=>t.remove(),2700)};
+  const scritta=(x,y,txt,cls)=>{const f=document.createElement('div');f.className='float '+cls;f.textContent=txt;f.style.left=x*100/W+'%';f.style.top=y*100/H+'%';wh.appendChild(f);setTimeout(()=>f.remove(),1400)};
   const setCarico=n=>{const c=$('#carico');if(!c)return;while(c.children.length>n)c.lastChild.remove();while(c.children.length<n){const d=document.createElement('div');d.className='cbox';d.innerHTML=BOX;c.appendChild(d)}};
   let R,PK;
   const place=()=>{bot.style.transform=`translate(${R.x*100}%,${R.y*100}%)`;botSvg.style.transform=`rotate(${R.rot}deg)`};
   const newPk=()=>{if(!L.rand)return L.pk;const xs=[...L.rand.xs].sort(()=>Math.random()-.5).slice(0,L.rand.n).sort((a,b)=>a-b);return xs.map(x=>[x,L.rand.y])};
   const reset=(rigenera)=>{
+    wh.querySelectorAll('.trail,.float').forEach(e=>e.remove());bot.classList.remove('festa');{const c=$('#carico');if(c)c.classList.remove('consegna')}
     if(rigenera||!PK)PK=newPk();
-    $('#pks').innerHTML=PK.map((p,j)=>`<div class="pk" id="pk${j}" style="left:${p[0]*100/W}%;top:${p[1]*100/H}%">${BOX}</div>`).join('');
+    $('#pks').innerHTML=PK.map((p,j)=>`<div class="pk" id="pk${j}" style="left:${p[0]*100/W}%;top:${p[1]*100/H}%;--dl:-${(Math.random()*3.4).toFixed(2)}s">${BOX}</div>`).join('');
     R={x:L.start[0],y:L.start[1],d:L.start[2],rot:L.start[2]*90,carico:0,presi:new Set()};setCarico(0);
     bot.style.transition='none';botSvg.style.transition='none';place();void bot.offsetWidth;bot.style.transition='';botSvg.style.transition='';
   };
@@ -604,7 +624,7 @@ function level(i){
         }
         else{
           azioni++;
-          if(b.t==='A'){const [nx,ny]=davanti();if(bloccato(nx,ny)){esito='urto';errEl=el;return}R.x=nx;R.y=ny;place()}
+          if(b.t==='A'){const [nx,ny]=davanti();if(bloccato(nx,ny)){esito='urto';errEl=el;return}scia(R.x,R.y,R.d);R.x=nx;R.y=ny;place()}
           else if(b.t==='S'){R.d=(R.d+3)%4;R.rot-=90;place()}
           else if(b.t==='D'){R.d=(R.d+1)%4;R.rot+=90;place()}
           else if(b.t==='R'){const j=paccoQui();if(j<0){esito='vuoto';errEl=el;return}R.presi.add(j);R.carico++;$('#pk'+j).classList.add('gone');setCarico(R.carico)}
@@ -618,8 +638,8 @@ function level(i){
     document.querySelectorAll('.pb.run').forEach(e=>e.classList.remove('run'));
     S.running=false;lock(false);
     if(errEl)errEl.classList.add('bad');
-    if(esito==='ok')return done(azioni);
-    if(esito==='urto'){st.urti++;S.urti++;bot.classList.remove('crash');void bot.offsetWidth;bot.classList.add('crash');render();fb(`CRASH! Il robot ha urtato qualcosa (−${URTO} € di riparazione). Correggi il blocco segnato in rosso.`,'bad')}
+    if(esito==='ok'){const c=$('#carico');if(c)c.classList.add('consegna');scritta(L.dock[0],L.dock[1],'+'+PREZZO*PK.length+' €','plus');bot.classList.add('festa');await sleep(900);return done(azioni)}
+    if(esito==='urto'){scritta(R.x,R.y,'−'+URTO+' €','minus');st.urti++;S.urti++;bot.classList.remove('crash');void bot.offsetWidth;bot.classList.add('crash');render();fb(`CRASH! Il robot ha urtato qualcosa (−${URTO} € di riparazione). Correggi il blocco segnato in rosso.`,'bad')}
     else if(esito==='vuoto')fb('Il robot ha provato a raccogliere, ma qui non c\'è nessun pacco.'+(L.rand?' Ricorda: i pacchi cambiano posto, usa il blocco "Se c\'è un pacco".':''),'bad');
     else if(esito==='nodock')fb('Il robot ha provato a consegnare, ma non è sulla zona gialla di spedizione.','bad');
     else if(esito==='nopacco')fb(`Il robot è alla spedizione ma ha solo ${R.carico} pacchi su ${PK.length}: prima deve raccoglierli tutti!`,'bad');
