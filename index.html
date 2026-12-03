@@ -289,7 +289,7 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 .aw .val{margin:0;font-size:clamp(14px,1.2vw,19px);color:var(--gold)}
 .aw.none{border-left-color:var(--line);opacity:.6}
 .aw.none .chi{font-weight:400;color:var(--dim)}
-.segreto{position:fixed;right:0;bottom:0;width:56px;height:56px;padding:0;min-height:0;border:0;border-radius:0;background:transparent;opacity:0;cursor:default;z-index:30}
+.segreto{position:fixed;right:0;bottom:0;width:44px;height:44px;padding:0;min-height:0;border:0;border-radius:0;background:transparent;opacity:0;cursor:default;z-index:30}
 .pwbox{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(2,10,6,.8);padding:16px}
 .pwbox form{width:min(420px,100%);display:grid;gap:8px}
 .board .foot{margin:0;font-size:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -344,6 +344,8 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
   <button class="ghost hend" id="hEnd">Termina e salva</button>
 </div>
 <main id="main" class="wrap"></main>
+<button class="segreto" id="segreto" aria-label="Accesso docente"></button>
+<div class="pwbox" id="pwbox" hidden><form id="pwf" class="card"><label for="pwi" class="lbl">Password docente</label><input id="pwi" type="password" autocomplete="off"><p id="pwm" class="fb bad" aria-live="polite"></p><div class="row"><button>Apri la console</button><button type="button" class="ghost" id="pwx">Annulla</button></div></form></div>
 
 <script>
 {
@@ -358,7 +360,16 @@ const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({c
 
 const PREZZO=50,ENERGIA=1,BLOCCO=2,URTO=10,AIUTO=5;
 let S=null,hudTimer=null,keyHandler=null,lbUnsub=null;
-document.addEventListener('keydown',e=>{if(keyHandler)keyHandler(e)});
+document.addEventListener('keydown',e=>{if(!$('#pwbox').hidden){if(e.key==='Escape')$('#pwbox').hidden=true;return}if(keyHandler)keyHandler(e)});
+/* accesso docente: pulsante invisibile in basso a destra, su tutte le pagine */
+{const pb=$('#pwbox');
+  $('#segreto').onclick=()=>{pb.hidden=false;$('#pwm').textContent='';$('#pwi').value='';$('#pwi').focus()};
+  $('#pwx').onclick=()=>{pb.hidden=true};
+  pb.onclick=e=>{if(e.target===pb)pb.hidden=true};
+  $('#pwf').onsubmit=async e=>{e.preventDefault();
+    let ok=false;
+    try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('#pwi').value));ok=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')==='9547b83f0037c51274561521a36379e707adfff756f6b2bb77985ca2bfba0a5e'}catch(err){}
+    if(ok){pb.hidden=true;if(location.hash==='#console')route();else location.hash='#console'}else{$('#pwm').textContent='Password sbagliata.';$('#pwi').select()}};}
 function clearScreen(){document.body.classList.remove('lim','gioco');{const lc=document.getElementById('livecss');if(lc)lc.textContent=''}keyHandler=null;if(lbUnsub){lbUnsub();lbUnsub=null}if(S)S.running=false}
 const TITOLO=document.title;
 function route(){clearScreen();const h=location.hash;
@@ -923,8 +934,7 @@ function showBoard(){
     <div class="btop"><div class="codebox" id="codebox" hidden><div class="codehead"><b id="codeTitle">Il codice CSS</b><span>Modifica una riga: la pagina cambia subito</span></div><textarea id="css" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Codice CSS della classifica"></textarea><div class="codebar"><span class="dim" id="codeHint"></span><button class="sec" id="cssReset">Ripristina</button></div></div><div class="lbbox" id="lbbox"><ol id="lb"></ol><p id="lbState" class="dim" aria-live="polite"></p></div><div class="tots" id="tots"></div></div>
     <div class="awards" id="awards"></div>
     <p class="dim foot"><button class="codebtn" id="codeBtn">&lt;/&gt; Mostra il CSS</button><button class="codebtn" id="htmlBtn">&lt;/&gt; Mostra l'HTML</button> Si aggiorna da sola ogni 5 secondi. <a href="#">Torna al gioco</a></p></section>
-    <button class="segreto" id="segreto" aria-label="Accesso docente"></button>
-    <div class="pwbox" id="pwbox" hidden><form id="pwf" class="card"><label for="pwi" class="lbl">Password docente</label><input id="pwi" type="password" autocomplete="off"><p id="pwm" class="fb bad" aria-live="polite"></p><div class="row"><button>Apri la console</button><button type="button" class="ghost" id="pwx">Annulla</button></div></form></div>`;
+`;
   const st=$('#lbState');
   if(!URL_C){st.textContent='Classifica non ancora collegata: inserisci l\'indirizzo dell\'Apps Script nel file config.js.';return}
   st.textContent='Collegamento alla classifica...';
@@ -932,14 +942,6 @@ function showBoard(){
   const load=async()=>{try{lastList=await leggiClassifica();ok=true;st.textContent='';renderLB()}catch(e){st.textContent=ok?'Connessione persa, riprovo...':'La classifica non risponde: controlla la connessione.'}};
   renderStats();load();const id=setInterval(load,5000);lbUnsub=()=>clearInterval(id);
   editorCSS();
-  const pb=$('#pwbox');
-  $('#segreto').onclick=()=>{pb.hidden=false;$('#pwm').textContent='';$('#pwi').value='';$('#pwi').focus()};
-  $('#pwx').onclick=()=>{pb.hidden=true};
-  pb.onclick=e=>{if(e.target===pb)pb.hidden=true};
-  $('#pwf').onsubmit=async e=>{e.preventDefault();
-    let ok=false;
-    try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('#pwi').value));ok=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')==='9547b83f0037c51274561521a36379e707adfff756f6b2bb77985ca2bfba0a5e'}catch(err){}
-    if(ok){pb.hidden=true;location.hash='#console'}else{$('#pwm').textContent='Password sbagliata.';$('#pwi').select()}};
 }
 
 /* ---------- CONSOLE DOCENTE ---------- */
