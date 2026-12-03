@@ -461,7 +461,7 @@ class Robot:
 mappa = Mappa.carica("magazzino_todi.map")
 >> scaffali: 42   corsie: 7   zona spedizione: 1
 ordini = Ordine.in_coda()
->> ordini in attesa: 6   pacchi: 9   valore: 450 EUR
+>> ordini in attesa: 6   pacchi: 10   valore: 500 EUR
 
 >> programma del robot: VUOTO
 >> serve un tecnico per riprogrammarlo
@@ -552,11 +552,11 @@ const LV=[
   shelves:[...range(0,6).map(x=>x+',0'),...range(1,4).flatMap(y=>['5,'+y,'6,'+y]),'0,4','1,4'],
   hints:['Raccolto il primo pacco, il cono è proprio davanti: passa sopra girando a sinistra, avanti, poi a destra.','Avanti, Avanti, Raccogli, Gira a sinistra, Avanti, Gira a destra, Avanti, Avanti, Raccogli, Gira a destra, Avanti, Avanti, Consegna.'],
   lezione:'Chi programma bene prevede gli ostacoli <b>prima</b> di eseguire: pensare prima costa meno che riparare dopo. In azienda funziona allo stesso modo.'},
- {nome:'Il sensore',intro:'Il robot ha un sensore nuovo che vede i pacchi! Attenzione: i 2 pacchi cambiano posto ogni volta che premi Esegui. Usa il nuovo blocco "Se c\'è un pacco" per raccoglierli solo quando ci sono.',
-  start:[0,2,1],rand:{n:2,xs:[1,2,3,4,5],y:2},dock:[6,2],ost:[],blocks:[...BASE,'P'],nuovi:['P'],
+ {nome:'Il sensore',intro:'Tre pacchi sparsi lungo la corsia, a distanze diverse. Puoi scrivere ogni singolo passo, ma costa tanto. Il robot ora ha un sensore: con il nuovo blocco "Se c\'è un pacco" controlla a ogni passo cosa ha sotto e raccoglie solo quando serve.',
+  start:[0,2,1],pk:[[1,2],[3,2],[4,2]],dock:[6,2],ost:[],blocks:[...BASE,'P'],nuovi:['P'],
   shelves:[...range(0,6).map(x=>x+',1'),...range(0,6).map(x=>x+',3')],
-  hints:['Il robot deve fare 6 passi e, a ogni passo, controllare se sotto di lui c\'è un pacco.','Ripeti 6 volte: Avanti, poi Se c\'è un pacco con dentro Raccogli. Fuori dal Ripeti: Consegna.'],
-  lezione:'Il blocco <b>Se</b> è una <b>condizione</b>: il programma decide da solo cosa fare in base a quello che trova. I programmi veri funzionano così, perché non sanno in anticipo cosa succederà.'},
+  hints:['Il robot fa 6 passi fino alla spedizione. A ogni passo può chiedersi: "c\'è un pacco qui sotto?". Se sì, lo raccoglie.','Ripeti 6 volte: Avanti, poi Se c\'è un pacco con dentro Raccogli. Fuori dal Ripeti: Consegna.'],
+  lezione:'Il blocco <b>Se</b> è una <b>condizione</b>: il robot controlla una cosa e decide da solo cosa fare. Così un programma corto funziona per tutta la corsia, e se domani i pacchi fossero in posti diversi funzionerebbe lo stesso.'},
  {nome:'La spirale',intro:'Un percorso lunghissimo pieno di curve, con un muletto parcheggiato. Invece di scrivere ogni passo, dai al robot delle regole e lascia che decida da solo: tre blocchi nuovi ti aiutano.',
   start:[0,4,0],pk:[[3,0],[6,3]],dock:[4,2],ost:['1,4'],blocks:[...BASE,'P','F','B','W'],nuovi:['F','B','W'],
   shelves:[...range(1,5).map(x=>x+',1'),'1,2','1,3','5,2','3,3','4,3','5,3'],
@@ -733,7 +733,7 @@ function level(i){
       ${cU?`<tr><td>Riparazioni (${st.urti} urti)</td><td class="minus">−${cU} €</td></tr>`:''}
       ${cA?`<tr><td>Suggerimenti (${st.aiuti})</td><td class="minus">−${cA} €</td></tr>`:''}
       <tr class="tot"><td>Utile dell'ordine</td><td class="${utile>=0?'plus':'minus'}">${eur(utile)}</td></tr></table>
-      <p>${L.lezione}</p>${!usaLoop&&i>0&&i<4?'<p class="dim">Con il blocco Ripeti avresti usato meno blocchi e guadagnato di più.</p>':''}
+      <p>${L.lezione}</p>${!usaLoop&&i>0&&i<4?'<p class="dim">Con il blocco Ripeti avresti usato meno blocchi e guadagnato di più.</p>':''}${i===4&&!js.includes('"t":"P"')?'<p class="dim">Con Ripeti e il blocco Se bastavano 5 blocchi: avresti guadagnato di più.</p>':''}
       <div class="row"><button id="next">${last?'Vedi il tuo attestato':'Prossimo livello'}</button>${!last?'<button class="ghost" id="stop">Termina e salva</button>':''}</div></div>`;
     main.appendChild(o);const b=o.querySelector('#next');b.focus();
     b.onclick=()=>{if(!last)level(i+1);else showEnd()};
@@ -794,7 +794,7 @@ async function showEnd(){
 
 /* ---------- CLASSIFICA ---------- */
 let lastList=[];
-const PACCHI_CUM=[0,1,2,3,5,7,9];
+const PACCHI_CUM=[0,1,2,3,5,8,10];
 function renderLB(){
   const ol=$('#lb');if(!ol)return;
   const L=lastList;
