@@ -220,6 +220,19 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 .cont>.inner{border-color:rgba(255,255,255,.35)}
 .pb.si{outline:3px solid var(--green);outline-offset:1px}
 .pb.no{outline:3px solid #6b7a72;outline-offset:1px;opacity:.8}
+.spal{background:#081a12;border:1px dashed #2f6a50;border-radius:10px;padding:8px 10px 10px;margin:-4px 0 12px}
+.spal .lbl{margin:0 0 8px;font-size:13px}.spal .lbl b{color:var(--gold)}
+.spal .pal{margin:0}
+.sblk{--c:var(--bL);--t:#1d1500;display:inline-flex;flex-direction:column;align-items:stretch;padding:0;min-height:0;background:transparent;border:0;border-radius:8px;text-align:left;cursor:pointer}
+.sblk.cP{--c:#14a38b;--t:#fff}.sblk.cF{--c:#0ea5c6;--t:#fff}.sblk.cB{--c:#d9475a;--t:#fff}.sblk.cW{--c:#d98a10;--t:#fff}
+.sblk .sh{background:var(--c);color:var(--t);font-weight:800;font-size:14px;padding:7px 12px 5px;border-radius:8px 8px 8px 0;white-space:nowrap}
+.sblk .sslot{position:relative;display:flex;gap:5px;align-items:center;border-left:12px solid var(--c);background:#020a06;padding:6px 8px;min-height:30px}
+.sblk .sslot i{width:16px;height:16px;border:1.5px dashed rgba(255,255,255,.45);border-radius:3px}
+.sblk .sfoot{display:block;height:9px;width:62%;background:var(--c);border-radius:0 0 8px 8px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.sblk:hover{filter:brightness(1.12)}
+.sblk:disabled{opacity:.4}
+.sblk .drop{position:absolute;left:8px;top:6px;width:16px;height:16px;border-radius:3px;background:var(--bA);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);opacity:0;animation:infila 4.2s ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes infila{0%,58%{opacity:0;transform:translate(46px,-26px) scale(.8)}64%{opacity:1;transform:translate(46px,-26px) scale(.8)}78%{opacity:1;transform:translate(0,0) scale(1)}90%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(0,0)}}
 .nuovo{font-style:normal;font-size:11px;background:#fff;color:#c4142b;border-radius:4px;padding:1px 5px;margin-left:8px;vertical-align:2px}
 .ost{display:grid;place-items:center}
 .ost svg{width:70%;height:70%}
@@ -599,7 +612,8 @@ function level(i){
       </div>
       <div>
         <p class="lbl">Blocchi: clicca per aggiungerli</p>
-        <div class="pal" id="pal">${L.blocks.map(t=>`<button class="blk t${t}" data-add="${t}">${BL[t]}${nuovi.includes(t)?'<em class="nuovo">NUOVO</em>':''}</button>`).join('')}</div>
+        <div id="palwrap"><div class="pal" id="pal">${L.blocks.filter(t=>!CONT.includes(t)).map(t=>`<button class="blk t${t}" data-add="${t}">${BL[t]}${nuovi.includes(t)?'<em class="nuovo">NUOVO</em>':''}</button>`).join('')}</div>
+        ${L.blocks.some(t=>CONT.includes(t))?`<div class="spal"><p class="lbl"><b>Blocchi speciali</b>: contengono altri blocchi. Aggiungine uno, poi mettici dentro i blocchi normali.</p><div class="pal" id="spal">${L.blocks.filter(t=>CONT.includes(t)).map((t,k)=>`<button class="sblk c${t}" data-add="${t}" style="--dl:${(k*1.3).toFixed(1)}s"><span class="sh">${t==='W'?'Ripeti finché non arrivi':BL[t]}${nuovi.includes(t)?'<em class="nuovo">NUOVO</em>':''}</span><span class="sslot"><i></i><i></i><i></i><em class="drop"></em></span><span class="sfoot"></span></button>`).join('')}</div></div>`:''}</div>
         <div class="prog tgt" id="prog" data-target="main"><span class="start">Quando premi Esegui</span><div class="list" id="list"></div></div>
         <p class="where" id="where"></p>
         <div class="ctl"><button class="go" id="run">▶ Esegui</button><button class="sec" id="undo">Togli l'ultimo blocco</button><button class="sec svuota" id="clr">Svuota tutto</button>${S.docente?'<button class="sec sol" id="sol">Carica soluzione</button>':''}</div>
@@ -656,7 +670,7 @@ function level(i){
   };
   render();
 
-  $('#pal').onclick=e=>{const b=e.target.closest('[data-add]');if(!b||S.running)return;
+  $('#palwrap').onclick=e=>{const b=e.target.closest('[data-add]');if(!b||S.running)return;
     if(count(st.prog)>=50){fb('Il programma è troppo lungo! Prova a usare Ripeti.','bad');return}
     const t=b.dataset.add,blk={id:'b'+(++uid),t};if(CONT.includes(t)){blk.body=[];if(t==='L')blk.n=3}
     findList(st.target).push(blk);if(blk.body)st.target=blk.id;fb('');render()};
@@ -673,7 +687,7 @@ function level(i){
   const solB=$('#sol');if(solB)solB.onclick=()=>{if(S.running)return;st.prog=costruisci(SOL[i]);st.target='main';render();reset(false);fb('Soluzione migliore caricata: premi Esegui per vederla.','hint')};
   $('#hintB').onclick=()=>{if(st.aiuti<L.hints.length){fb(L.hints[st.aiuti],'hint');st.aiuti++;S.aiuti++}else fb('Hai già usato tutti i suggerimenti: chiedi al tuo tutor!','hint')};
 
-  const lock=on=>[...document.querySelectorAll('#pal button,#undo,#clr,#run,#hintB')].forEach(b=>b.disabled=on);
+  const lock=on=>[...document.querySelectorAll('#palwrap button,#undo,#clr,#run,#hintB')].forEach(b=>b.disabled=on);
   const hl=b=>{document.querySelectorAll('.pb.run').forEach(e=>e.classList.remove('run'));const el=document.querySelector(`[data-bid="${b.id}"]`);if(el)el.classList.add('run');return el};
   const wait=ms=>sleep(S.fast?ms*.35:ms);
 
