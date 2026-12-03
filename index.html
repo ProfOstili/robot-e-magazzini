@@ -286,7 +286,7 @@ function showHome(){
       <g id="hbot" transform="translate(20 230)"><g id="hface" transform="rotate(90 50 50)"><g>${ROBOT.replace('<svg viewBox="0 0 100 100" aria-hidden="true">','').replace('</svg>','')}</g></g></g>
     </svg></div>
   </section>`;
-  $('#f').onsubmit=e=>{e.preventDefault();const n=$('#nome').value.trim().slice(0,18);if(!n)return;S={nome:n,start:0,totale:0,liv:0,urti:0,fatti:0,fast:false,blocchi:0,azioni:0,aiuti:0,esec:0};showBoot()};
+  $('#f').onsubmit=e=>{e.preventDefault();const n=$('#nome').value.trim().slice(0,18);if(!n)return;S={nome:n,start:0,totale:0,liv:0,urti:0,fatti:0,fast:false,blocchi:0,azioni:0,aiuti:0,esec:0,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),coda:Promise.resolve()};showBoot()};
   $('#nome').focus();
   animaRobot();
 }
@@ -576,7 +576,7 @@ function level(i){
 
   function done(azioni){
     const n=count(st.prog),ric=PREZZO*PK.length,cE=azioni*ENERGIA,cB=n*BLOCCO,cU=st.urti*URTO,cA=st.aiuti*AIUTO;
-    const utile=ric-cE-cB-cU-cA;S.totale+=utile;S.fatti=i+1;S.blocchi+=n;S.azioni+=azioni;S.liv=i+1;updHud();
+    const utile=ric-cE-cB-cU-cA;S.totale+=utile;S.fatti=i+1;S.blocchi+=n;S.azioni+=azioni;S.liv=i+1;updHud();salvaProgressi();
     const js=JSON.stringify(st.prog),usaLoop=js.includes('"t":"L"')||js.includes('"t":"W"');
     const o=document.createElement('div');o.className='win';
     const last=i===LV.length-1;
@@ -601,7 +601,7 @@ const URL_C=String(window.CLASSIFICA_URL||'').trim();
 async function leggiClassifica(){
   const r=await withTimeout(fetch(URL_C+(URL_C.includes('?')?'&':'?')+'t='+Date.now()),10000);
   const j=await r.json();
-  return (j.risultati||[]).filter(x=>x&&x.nome!==''&&x.nome!=null).map(x=>({nome:String(x.nome),punti:+x.punti||0,tempo:+x.tempo||0,urti:+x.urti||0,blocchi:+x.blocchi||0,azioni:+x.azioni||0,aiuti:+x.aiuti||0,livelli:+x.livelli||0,esec:+x.esec||0}))
+  return (j.risultati||[]).filter(x=>x&&x.nome!==''&&x.nome!=null).map(x=>({nome:String(x.nome),punti:+x.punti||0,tempo:+x.tempo||0,urti:+x.urti||0,blocchi:+x.blocchi||0,azioni:+x.azioni||0,aiuti:+x.aiuti||0,livelli:+x.livelli||0,esec:+x.esec||0,id:String(x.id||'')}))
     .sort((a,b)=>b.punti-a.punti||a.tempo-b.tempo);
 }
 async function inviaRisultato(r){
@@ -609,12 +609,20 @@ async function inviaRisultato(r){
   try{await withTimeout(fetch(URL_C,{method:'POST',body}),10000)}
   catch(e){await withTimeout(fetch(URL_C,{method:'POST',mode:'no-cors',body}),10000)}
 }
+/* salva i progressi del giocatore: stessa riga del foglio (stesso id), un invio alla volta e in ordine */
+function datiGiocatore(){return {id:S.id,nome:S.nome,punti:S.totale,tempo:Math.round((Date.now()-S.start)/1000),urti:S.urti,blocchi:S.blocchi,azioni:S.azioni,aiuti:S.aiuti,livelli:S.fatti||0,esec:S.esec}}
+function salvaProgressi(){
+  if(!URL_C||!S)return Promise.resolve();
+  const r=datiGiocatore();
+  S.coda=S.coda.catch(()=>{}).then(()=>inviaRisultato(r));
+  return S.coda;
+}
 
 /* ---------- FINE ---------- */
 async function showEnd(){
   hudOff();clearScreen();
   const tempo=Math.round((Date.now()-S.start)/1000);
-  const r={nome:S.nome,punti:S.totale,tempo,urti:S.urti,blocchi:S.blocchi,azioni:S.azioni,aiuti:S.aiuti,livelli:S.fatti||0,esec:S.esec};
+  const r=datiGiocatore();
   const oggi=new Date().toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
   main.innerHTML=`<section class="end"><div class="cert">
       <p class="lbl">Attestato di</p><h1>Programmatore di robot</h1>
@@ -630,9 +638,9 @@ async function showEnd(){
   const say=t=>{const rk=$('#rank');if(rk)rk.textContent=t};
   if(!URL_C)return say('Classifica non ancora collegata: mostra questa schermata al tuo tutor.');
   try{
-    await inviaRisultato(r);
+    await salvaProgressi();
     let pos=0,list=[];
-    try{list=await leggiClassifica();pos=list.findIndex(d=>d.nome===r.nome&&d.punti===r.punti&&d.tempo===r.tempo)+1}catch(e){}
+    try{list=await leggiClassifica();pos=list.findIndex(d=>d.id===r.id)+1}catch(e){}
     say(pos?`Sei ${pos}° in classifica su ${list.length} tecnici!`:'Risultato inviato alla classifica!');
   }catch(e){say('Non riesco a inviare il risultato: mostra questa schermata al tuo tutor.')}
 }

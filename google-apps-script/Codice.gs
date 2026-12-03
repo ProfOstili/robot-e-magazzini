@@ -3,12 +3,15 @@
  * Incolla questo codice in Estensioni > Apps Script del foglio,
  * poi pubblicalo come App web (Esegui come: Me, Chi ha accesso: Chiunque).
  *
+ * Ogni giocatore ha un ID: a ogni livello superato la sua riga viene aggiornata,
+ * così la classifica si muove mentre i ragazzi giocano.
+ *
  * La console docente (index.html#console) può archiviare e azzerare la classifica:
  * i risultati non vengono cancellati ma spostati nel foglio "Archivio".
  */
 const NOME_FOGLIO = 'Classifica';
 const NOME_ARCHIVIO = 'Archivio';
-const INTESTAZIONE = ['Data e ora', 'Nome', 'Guadagno (€)', 'Tempo (secondi)', 'Urti', 'Blocchi', 'Azioni', 'Suggerimenti', 'Livelli', 'Esecuzioni'];
+const INTESTAZIONE = ['Data e ora', 'Nome', 'Guadagno (€)', 'Tempo (secondi)', 'Urti', 'Blocchi', 'Azioni', 'Suggerimenti', 'Livelli', 'Esecuzioni', 'ID'];
 
 function foglio_(nome, intestazione) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -44,10 +47,22 @@ function doPost(e) {
 
     const nome = testo_(d.nome, 18);
     if (!nome) return risposta_({ ok: false });
-    classifica_().appendRow([new Date(), nome,
+    const id = String(d.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 20);
+    const riga = [new Date(), nome,
       numero_(d.punti, -2000, 2000), numero_(d.tempo, 0, 7200), numero_(d.urti, 0, 999),
       numero_(d.blocchi, 0, 999), numero_(d.azioni, 0, 9999), numero_(d.aiuti, 0, 99),
-      numero_(d.livelli, 0, 6), numero_(d.esec, 0, 999)]);
+      numero_(d.livelli, 0, 6), numero_(d.esec, 0, 999), id];
+    const sh = classifica_();
+    const n = sh.getLastRow() - 1;
+    if (id && n > 0) {
+      const ids = sh.getRange(2, INTESTAZIONE.length, n, 1).getValues();
+      const k = ids.findIndex(r => String(r[0]) === id);
+      if (k >= 0) {
+        sh.getRange(k + 2, 1, 1, riga.length).setValues([riga]);
+        return risposta_({ ok: true });
+      }
+    }
+    sh.getRange(sh.getLastRow() + 1, 1, 1, riga.length).setValues([riga]);
     return risposta_({ ok: true });
   } finally {
     lock.releaseLock();
@@ -62,7 +77,7 @@ function doGet() {
   const risultati = righe
     .filter(r => String(r[1]).trim() !== '')
     .map(r => ({ nome: String(r[1]).replace(/^'/, ''), punti: +r[2] || 0, tempo: +r[3] || 0, urti: +r[4] || 0,
-                 blocchi: +r[5] || 0, azioni: +r[6] || 0, aiuti: +r[7] || 0, livelli: +r[8] || 0, esec: +r[9] || 0 }))
+                 blocchi: +r[5] || 0, azioni: +r[6] || 0, aiuti: +r[7] || 0, livelli: +r[8] || 0, esec: +r[9] || 0, id: String(r[10] || '') }))
     .sort((a, b) => b.punti - a.punti || a.tempo - b.tempo);
   return risposta_({ risultati: risultati });
 }
