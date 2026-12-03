@@ -255,7 +255,10 @@ const PREZZO=50,ENERGIA=1,BLOCCO=2,URTO=10,AIUTO=5;
 let S=null,hudTimer=null,keyHandler=null,lbUnsub=null;
 document.addEventListener('keydown',e=>{if(keyHandler)keyHandler(e)});
 function clearScreen(){keyHandler=null;if(lbUnsub){lbUnsub();lbUnsub=null}if(S)S.running=false}
-function route(){clearScreen();if(location.hash==='#classifica')showBoard();else if(location.hash==='#console')showConsole();else showHome()}
+const TITOLO=document.title;
+function route(){clearScreen();const h=location.hash;
+  document.title=h==='#classifica'?'Classifica ReM':h==='#console'?'Console - ReM':TITOLO;
+  if(h==='#classifica')showBoard();else if(h==='#console')showConsole();else showHome()}
 window.addEventListener('hashchange',route);
 function hudOn(){hud.hidden=false;updHud();clearInterval(hudTimer);hudTimer=setInterval(updHud,500)}
 function hudOff(){hud.hidden=true;clearInterval(hudTimer)}
@@ -480,6 +483,7 @@ const costruisci=l=>l.map(x=>{if(typeof x==='string')return {id:'b'+(++uid),t:x}
   return {id:'b'+(++uid),t:x[0],body:costruisci(x[1])}});
 function startDocente(i){
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  document.title=TITOLO;
   S={nome:'Docente',start:Date.now(),totale:0,liv:0,urti:0,fatti:0,fast:false,blocchi:0,azioni:0,aiuti:0,esec:0,id:'docente',coda:Promise.resolve(),docente:true};
   hudOn();level(i);
 }
