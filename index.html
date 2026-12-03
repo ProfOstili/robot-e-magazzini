@@ -456,7 +456,7 @@ const LV=[
   shelves:(()=>{const o=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!L3PATH.includes(x+','+y))o.push(x+','+y);return o})(),
   hints:['Ogni scalino è sempre uguale: Avanti, Gira a sinistra, Avanti, Gira a destra.','Metti dentro Ripeti 4 volte: Avanti, Gira a sinistra, Avanti, Gira a destra. Poi raccogli, 2 passi avanti e consegna.'],
   lezione:'Il <b>ciclo</b> (Ripeti) è l\'arma segreta dei programmatori: con pochi blocchi fai lavori lunghi. Meno blocchi vuol dire meno costi e meno errori, ed è così che un\'azienda risparmia.'},
- {nome:'Lavori in corso',intro:'Due pacchi da raccogliere, ma nel magazzino ci sono i coni dei lavori in corso. Se il robot li urta paghi la riparazione: trova la strada per girarci intorno.',
+ {nome:'Lavori in corso',intro:'Due pacchi da raccogliere, ma nel magazzino ci sono i coni dei lavori in corso. Ogni volta che il robot li urta paghi '+URTO+' € di riparazione: trova la strada per girarci intorno.',
   start:[0,3,1],pk:[[2,3],[4,2]],dock:[4,4],ost:['3,3','1,2'],blocks:BASE,
   shelves:[...range(0,6).map(x=>x+',0'),...range(1,4).flatMap(y=>['5,'+y,'6,'+y]),'0,4','1,4'],
   hints:['Raccolto il primo pacco, il cono è proprio davanti: passa sopra girando a sinistra, avanti, poi a destra.','Avanti, Avanti, Raccogli, Gira a sinistra, Avanti, Gira a destra, Avanti, Avanti, Raccogli, Gira a destra, Avanti, Avanti, Consegna.'],
