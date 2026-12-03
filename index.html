@@ -130,6 +130,16 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 .wh{position:relative;display:grid;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#0d2219}
 .cell{aspect-ratio:1;border:1px solid #163527;position:relative}
 .shelf{background:#173a63;border-color:#0f2a49}
+.spk{position:absolute;pointer-events:none;z-index:1}
+.spk.n{left:0;right:0;top:-1px;height:9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 9'%3E%3Cpath d='M0 9 L6 0 L12 9Z' fill='%23ff5a4f' stroke='%237a1a14' stroke-width='1'/%3E%3C/svg%3E") repeat-x;background-size:12px 9px}
+.spk.s{left:0;right:0;bottom:-1px;height:9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 9'%3E%3Cpath d='M0 0 L6 9 L12 0Z' fill='%23ff5a4f' stroke='%237a1a14' stroke-width='1'/%3E%3C/svg%3E") repeat-x;background-size:12px 9px}
+.spk.w{top:0;bottom:0;left:-1px;width:9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 12'%3E%3Cpath d='M9 0 L0 6 L9 12Z' fill='%23ff5a4f' stroke='%237a1a14' stroke-width='1'/%3E%3C/svg%3E") repeat-y;background-size:9px 12px}
+.spk.e{top:0;bottom:0;right:-1px;width:9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 12'%3E%3Cpath d='M0 0 L9 6 L0 12Z' fill='%23ff5a4f' stroke='%237a1a14' stroke-width='1'/%3E%3C/svg%3E") repeat-y;background-size:9px 12px}
+.lgsh{background:#173a63;box-shadow:inset 0 0 0 2px #ff5a4f}
+#hintB{animation:richiamo 7s ease-in-out infinite 3s}
+#hintB:disabled{animation:none}
+@keyframes richiamo{0%,86%,100%{transform:none}88%{transform:rotate(-4deg) scale(1.06)}90%{transform:rotate(4deg) scale(1.06)}92%{transform:rotate(-3deg) scale(1.04)}94%{transform:rotate(2deg)}96%{transform:none}}
+
 .shelf::before,.shelf::after{content:"";position:absolute;left:8%;right:8%;height:12%;background:#2d6aa8;border-radius:2px}
 .shelf::before{top:24%}.shelf::after{top:60%}
 .dock{background:repeating-linear-gradient(45deg,#e8b923 0 8px,#1a1608 8px 16px);background-size:22.63px 22.63px;animation:nastro 1.2s linear infinite;container-type:inline-size}
@@ -576,7 +586,7 @@ function level(i){
     <div class="game">
       <div>
         <div class="wh" id="wh" style="grid-template-columns:repeat(${W},1fr);--cw:${100/W}%;--ch:${100/H}%"></div>
-        <div class="legend"><span><i style="background:#173a63"></i>scaffale</span><span><i style="background:#c98a4b"></i>pacco</span><span><i style="background:#e8b923"></i>spedizione</span>${L.ost.length?'<span><i style="background:#f08a24"></i>ostacolo</span>':''}</div>
+        <div class="legend"><span><i class="lgsh"></i>scaffale: non toccarlo!</span><span><i style="background:#c98a4b"></i>pacco</span><span><i style="background:#e8b923"></i>spedizione</span>${L.ost.length?'<span><i style="background:#f08a24"></i>ostacolo</span>':''}</div>
         <div class="money"><div><span>Blocchi usati</span><b id="mB">0</b></div><div><span>Costo programma</span><b id="mC" class="minus">0 €</b></div><div><span>Riparazioni</span><b id="mU" class="minus">0 €</b></div></div>
       </div>
       <div>
@@ -584,14 +594,15 @@ function level(i){
         <div class="pal" id="pal">${L.blocks.map(t=>`<button class="blk t${t}" data-add="${t}">${BL[t]}${nuovi.includes(t)?'<em class="nuovo">NUOVO</em>':''}</button>`).join('')}</div>
         <div class="prog tgt" id="prog" data-target="main"><span class="start">Quando premi Esegui</span><div class="list" id="list"></div></div>
         <p class="where" id="where"></p>
-        <div class="ctl"><button class="go" id="run">▶ Esegui</button><button class="sec" id="fast" aria-pressed="false">⏩ Veloce</button><button class="sec" id="undo">Togli l'ultimo</button><button class="sec" id="clr">Svuota</button>${S.docente?'<button class="sec sol" id="sol">Carica soluzione</button>':''}</div>
+        <div class="ctl"><button class="go" id="run">▶ Esegui</button><button class="sec" id="undo">Togli l'ultimo</button><button class="sec" id="clr">Svuota</button>${S.docente?'<button class="sec sol" id="sol">Carica soluzione</button>':''}</div>
         <p id="fb" class="fb" aria-live="polite"></p>
       </div>
     </div></section>`;
   const wh=$('#wh');
   let cells='';
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+','+y;const sh=L.shelves.includes(k),dk=L.dock[0]===x&&L.dock[1]===y,o=L.ost.includes(k);
-    cells+=`<div class="cell${sh?' shelf':''}${dk?' dock':''}${o?' ost':''}">${dk?'<span>SPEDIZIONE</span>':''}${o?(i===5?FORK:CONE):''}</div>`}
+    const spk=sh?[[0,-1,'n'],[1,0,'e'],[0,1,'s'],[-1,0,'w']].filter(([dx,dy])=>{const nx=x+dx,ny=y+dy;return nx>=0&&ny>=0&&nx<W&&ny<H&&!L.shelves.includes(nx+','+ny)}).map(d=>`<i class="spk ${d[2]}"></i>`).join(''):'';
+    cells+=`<div class="cell${sh?' shelf':''}${dk?' dock':''}${o?' ost':''}">${dk?'<span>SPEDIZIONE</span>':''}${o?(i===5?FORK:CONE):''}${spk}</div>`}
   wh.innerHTML=cells+`<div id="pks"></div><div class="bot" id="bot">${ROBOT}<div class="carico" id="carico"></div></div>`;
   const bot=$('#bot'),botSvg=bot.querySelector('svg');
   const scia=(x,y,d)=>{const t=document.createElement('div');t.className='trail';t.style.transform=`translate(${x*100}%,${y*100}%) rotate(${d*90}deg)`;t.innerHTML='<i></i><i></i>';wh.appendChild(t);setTimeout(()=>t.remove(),2700)};
@@ -652,8 +663,6 @@ function level(i){
   $('#undo').onclick=()=>{if(S.running)return;const l=findList(st.target);if(l.length)l.pop();else if(st.target!=='main'){remove(st.prog,st.target);st.target='main'}render()};
   $('#clr').onclick=()=>{if(S.running)return;st.prog=[];st.target='main';render();reset(false);fb('')};
   const solB=$('#sol');if(solB)solB.onclick=()=>{if(S.running)return;st.prog=costruisci(SOL[i]);st.target='main';render();reset(false);fb('Soluzione migliore caricata: premi Esegui per vederla.','hint')};
-  $('#fast').onclick=()=>{S.fast=!S.fast;$('#fast').setAttribute('aria-pressed',S.fast);$('#fast').classList.toggle('on',!!S.fast)};
-  if(S.fast){$('#fast').setAttribute('aria-pressed','true');$('#fast').classList.add('on')}
   $('#hintB').onclick=()=>{if(st.aiuti<L.hints.length){fb(L.hints[st.aiuti],'hint');st.aiuti++;S.aiuti++}else fb('Hai già usato tutti i suggerimenti: chiedi al tuo tutor!','hint')};
 
   const lock=on=>[...document.querySelectorAll('#pal button,#undo,#clr,#run,#hintB')].forEach(b=>b.disabled=on);
