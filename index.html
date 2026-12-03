@@ -100,6 +100,11 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 .bot{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);transition:transform .32s ease-in-out;z-index:3}
 .bot svg{width:100%;height:100%;transition:transform .32s ease-in-out}
 .bot.crash svg{animation:crash .4s}
+.bot .carico{position:absolute;left:27%;width:46%;bottom:40%;display:flex;flex-direction:column-reverse;align-items:center;pointer-events:none;z-index:2}
+.bot .carico .cbox{width:100%;aspect-ratio:1;margin-top:-62%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5));animation:lift .35s ease-out}
+.bot .carico .cbox:last-child{margin-top:0}
+.bot .carico svg{width:100%;height:100%;transition:none;transform:none}
+@keyframes lift{from{transform:translateY(45%) scale(.55);opacity:.3}}
 @keyframes crash{25%{filter:drop-shadow(0 0 10px #ff5a4f)}50%{translate:4px 0}75%{translate:-4px 0}}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--dim);margin-top:10px}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
@@ -477,15 +482,16 @@ function level(i){
   let cells='';
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+','+y;const sh=L.shelves.includes(k),dk=L.dock[0]===x&&L.dock[1]===y,o=L.ost.includes(k);
     cells+=`<div class="cell${sh?' shelf':''}${dk?' dock':''}${o?' ost':''}">${dk?'<span>SPEDI<br>ZIONE</span>':''}${o?(i===5?FORK:CONE):''}</div>`}
-  wh.innerHTML=cells+`<div id="pks"></div><div class="bot" id="bot">${ROBOT}</div>`;
+  wh.innerHTML=cells+`<div id="pks"></div><div class="bot" id="bot">${ROBOT}<div class="carico" id="carico"></div></div>`;
   const bot=$('#bot'),botSvg=bot.querySelector('svg');
+  const setCarico=n=>{const c=$('#carico');if(!c)return;while(c.children.length>n)c.lastChild.remove();while(c.children.length<n){const d=document.createElement('div');d.className='cbox';d.innerHTML=BOX;c.appendChild(d)}};
   let R,PK;
   const place=()=>{bot.style.transform=`translate(${R.x*100}%,${R.y*100}%)`;botSvg.style.transform=`rotate(${R.rot}deg)`};
   const newPk=()=>{if(!L.rand)return L.pk;const xs=[...L.rand.xs].sort(()=>Math.random()-.5).slice(0,L.rand.n).sort((a,b)=>a-b);return xs.map(x=>[x,L.rand.y])};
   const reset=(rigenera)=>{
     if(rigenera||!PK)PK=newPk();
     $('#pks').innerHTML=PK.map((p,j)=>`<div class="pk" id="pk${j}" style="left:${p[0]*100/W}%;top:${p[1]*100/H}%">${BOX}</div>`).join('');
-    R={x:L.start[0],y:L.start[1],d:L.start[2],rot:L.start[2]*90,carico:0,presi:new Set()};
+    R={x:L.start[0],y:L.start[1],d:L.start[2],rot:L.start[2]*90,carico:0,presi:new Set()};setCarico(0);
     bot.style.transition='none';botSvg.style.transition='none';place();void bot.offsetWidth;bot.style.transition='';botSvg.style.transition='';
   };
   reset(true);
@@ -554,7 +560,7 @@ function level(i){
           if(b.t==='A'){const [nx,ny]=davanti();if(bloccato(nx,ny)){esito='urto';errEl=el;return}R.x=nx;R.y=ny;place()}
           else if(b.t==='S'){R.d=(R.d+3)%4;R.rot-=90;place()}
           else if(b.t==='D'){R.d=(R.d+1)%4;R.rot+=90;place()}
-          else if(b.t==='R'){const j=paccoQui();if(j<0){esito='vuoto';errEl=el;return}R.presi.add(j);R.carico++;$('#pk'+j).classList.add('gone')}
+          else if(b.t==='R'){const j=paccoQui();if(j<0){esito='vuoto';errEl=el;return}R.presi.add(j);R.carico++;$('#pk'+j).classList.add('gone');setCarico(R.carico)}
           else if(b.t==='C'){if(!suDock()){esito='nodock';errEl=el;return}if(R.carico<PK.length){esito='nopacco';errEl=el;return}esito='ok';return}
           await wait(340);
         }
