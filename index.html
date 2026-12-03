@@ -128,7 +128,8 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 .ph h2 .num{color:var(--gold);margin-right:10px}
 .ph .intro{max-width:70ch;margin:6px 0 0}
 .game{display:grid;gap:18px}
-@media(min-width:900px){.game{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:900px){.game{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}}
+.gioco main{max-width:1500px}
 .wh{position:relative;display:grid;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#0d2219}
 .cell{aspect-ratio:1;border:1px solid #163527;position:relative}
 .shelf{background:#173a63;border-color:#0f2a49}
@@ -183,9 +184,9 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 .money b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
 .money span{font-size:13px;color:var(--dim)}
 .pal{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.blk{border-radius:8px;color:#fff;font-weight:800;font-size:15px;padding:10px 14px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.blk{border-radius:8px;color:#fff;font-weight:800;font-size:15px;padding:10px 13px;white-space:nowrap;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);text-shadow:0 1px 0 rgba(0,0,0,.3)}
 .tA{background:var(--bA)}.tS{background:var(--bS)}.tD{background:var(--bD)}.tR{background:var(--bR)}.tC{background:var(--bC)}.tL{background:var(--bL);color:#1d1500;text-shadow:none}
-.prog{background:#020a06;border:2px dashed var(--line);border-radius:10px;padding:10px;min-height:220px;max-height:min(56vh,480px);overflow:auto;cursor:pointer}
+.prog{background:#020a06;border:2px dashed var(--line);border-radius:10px;padding:10px;min-height:340px;max-height:min(72vh,720px);overflow:auto;cursor:pointer}
 .prog.tgt,.loop>.inner.tgt,.cont>.inner.tgt{border-color:var(--gold);border-style:solid}
 .prog .start{display:inline-block;background:#1c4a33;color:var(--green);border-radius:8px 8px 8px 0;padding:6px 12px;font-weight:800;font-size:14px;margin-bottom:6px}
 .list{display:flex;flex-direction:column;gap:5px}
@@ -226,6 +227,8 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 
 .ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .ctl .go{background:var(--green);flex:1 1 160px;font-size:18px}
+.ctl .sec.svuota{background:#ff2d2d;color:#fff;border-color:#ff2d2d;font-weight:800}
+.ctl .sec.svuota:hover{filter:brightness(1.12)}
 .ctl .sec{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
 .fb{min-height:1.6em;font-size:16px;margin:12px 0 0}
 .fb.bad{color:var(--red)}.fb.hint{color:var(--gold)}.fb.good{color:var(--green)}
@@ -340,7 +343,7 @@ const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({c
 const PREZZO=50,ENERGIA=1,BLOCCO=2,URTO=10,AIUTO=5;
 let S=null,hudTimer=null,keyHandler=null,lbUnsub=null;
 document.addEventListener('keydown',e=>{if(keyHandler)keyHandler(e)});
-function clearScreen(){document.body.classList.remove('lim');{const lc=document.getElementById('livecss');if(lc)lc.textContent=''}keyHandler=null;if(lbUnsub){lbUnsub();lbUnsub=null}if(S)S.running=false}
+function clearScreen(){document.body.classList.remove('lim','gioco');{const lc=document.getElementById('livecss');if(lc)lc.textContent=''}keyHandler=null;if(lbUnsub){lbUnsub();lbUnsub=null}if(S)S.running=false}
 const TITOLO=document.title;
 function route(){clearScreen();const h=location.hash;
   document.title=h==='#classifica'?'Classifica ReM':h==='#console'?'Console - ReM':TITOLO;
@@ -580,7 +583,7 @@ function startDocente(i){
 }
 function level(i){
   clearScreen();
-  const L=LV[i];S.liv=i;S.running=false;updHud();
+  const L=LV[i];S.liv=i;S.running=false;updHud();document.body.classList.add('gioco');
   const st={prog:[],target:'main',urti:0,aiuti:0};S.st=st;
   const nuovi=L.nuovi||[];
   main.innerHTML=`<section><header class="ph"><div><h2><span class="num">${i+1}/${LV.length}</span>${L.nome}</h2><p class="intro">${L.intro}</p></div>
@@ -596,7 +599,7 @@ function level(i){
         <div class="pal" id="pal">${L.blocks.map(t=>`<button class="blk t${t}" data-add="${t}">${BL[t]}${nuovi.includes(t)?'<em class="nuovo">NUOVO</em>':''}</button>`).join('')}</div>
         <div class="prog tgt" id="prog" data-target="main"><span class="start">Quando premi Esegui</span><div class="list" id="list"></div></div>
         <p class="where" id="where"></p>
-        <div class="ctl"><button class="go" id="run">▶ Esegui</button><button class="sec" id="undo">Togli l'ultimo</button><button class="sec" id="clr">Svuota</button>${S.docente?'<button class="sec sol" id="sol">Carica soluzione</button>':''}</div>
+        <div class="ctl"><button class="go" id="run">▶ Esegui</button><button class="sec" id="undo">Togli l'ultimo blocco</button><button class="sec svuota" id="clr">Svuota tutto</button>${S.docente?'<button class="sec sol" id="sol">Carica soluzione</button>':''}</div>
         <p id="fb" class="fb" aria-live="polite"></p>
       </div>
     </div></section>`;
