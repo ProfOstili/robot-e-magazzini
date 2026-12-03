@@ -223,6 +223,7 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 .aw.none .chi{font-weight:400;color:var(--dim)}
 .board .foot{margin:0;font-size:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .codebtn{background:#10291e;color:var(--green);border:1px solid var(--green);min-height:38px;padding:6px 14px;font-size:15px}
+.codebtn.on{background:var(--green);color:#03140b}
 .codebox{display:flex;flex-direction:column;gap:8px;background:#020a06;border:2px solid var(--green);border-radius:12px;padding:12px;min-height:0}
 .codehead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 14px}
 .codehead b{font-family:"Chakra Petch";font-size:clamp(18px,1.6vw,26px);color:var(--green)}
@@ -736,7 +737,7 @@ const PACCHI_CUM=[0,1,2,3,5,7,9];
 function renderLB(){
   const ol=$('#lb');if(!ol)return;
   const L=lastList;
-  $('#lbN').textContent=L.length;ol.textContent='';
+  {const n=$('#lbN');if(n)n.textContent=L.length}ol.textContent='';
   if(!L.length){const p=document.createElement('p');p.className='empty';p.textContent='Ancora nessun tecnico. Il primo che consegna gli ordini apparirà qui.';ol.appendChild(p)}
   L.forEach((r,i)=>{
     const li=document.createElement('li');if(i<3)li.className='r'+(i+1);
@@ -799,26 +800,54 @@ const CSS_BASE=`/* Il titolo in alto */
 body {
   background: #06120d;
 }`;
-let cssScritto=null;
+const HTML_BASE=`<header>
+  <h1>Classifica Robot e Magazzini</h1>
+  <p class="count">
+    <b id="lbN">0</b> tecnici hanno riprogrammato il robot
+  </p>
+</header>`;
+let cssScritto=null,htmlScritto=null,modoCodice='css';
+function applicaHTML(v){
+  const sec=document.querySelector('.board');if(!sec)return;
+  const t=document.createElement('template');t.innerHTML=v;
+  let h=t.content.querySelector('header');
+  if(!h){h=document.createElement('header');h.append(...t.content.childNodes)}
+  const vecchio=sec.querySelector('header');if(vecchio)vecchio.replaceWith(h);else sec.prepend(h);
+  const n=$('#lbN');if(n)n.textContent=lastList.length;
+}
 function editorCSS(){
   let lc=document.getElementById('livecss');
   if(!lc){lc=document.createElement('style');lc.id='livecss';document.head.appendChild(lc)}
-  const ta=$('#css'),box=$('#codebox'),lb=$('#lbbox'),btn=$('#codeBtn');
-  ta.value=cssScritto??CSS_BASE;
-  const applica=()=>{cssScritto=ta.value;lc.textContent=ta.value};
-  if(cssScritto!=null)applica();
+  const ta=$('#css'),box=$('#codebox'),lb=$('#lbbox'),bc=$('#codeBtn'),bh=$('#htmlBtn');
+  if(cssScritto!=null)lc.textContent=cssScritto;
+  if(htmlScritto!=null)applicaHTML(htmlScritto);
+  const base=()=>modoCodice==='css'?CSS_BASE:HTML_BASE;
+  const applica=()=>{if(modoCodice==='css'){cssScritto=ta.value;lc.textContent=ta.value}else{htmlScritto=ta.value;applicaHTML(ta.value)}};
+  const mostra=modo=>{
+    const aperto=!box.hidden;
+    if(aperto&&modoCodice===modo){box.hidden=true;lb.hidden=false}
+    else{modoCodice=modo;box.hidden=false;lb.hidden=true;
+      $('#codeTitle').textContent=modo==='css'?'Il codice CSS: i colori e lo stile':'Il codice HTML: i testi della pagina';
+      $('#codeHint').innerHTML=modo==='css'?'Prova: <code>red</code> · <code>orange</code> · <code>hotpink</code> · <code>#00e5ff</code>':'Prova a cambiare il testo tra <code>&lt;h1&gt;</code> e <code>&lt;/h1&gt;</code>';
+      ta.setAttribute('aria-label',modo==='css'?'Codice CSS della classifica':'Codice HTML della classifica');
+      ta.value=(modo==='css'?cssScritto:htmlScritto)??base();ta.scrollTop=0;ta.focus()}
+    const chiuso=box.hidden;
+    bc.classList.toggle('on',!chiuso&&modoCodice==='css');bh.classList.toggle('on',!chiuso&&modoCodice==='html');
+    bc.innerHTML=!chiuso&&modoCodice==='css'?'&lt;/&gt; Torna alla classifica':'&lt;/&gt; Mostra il CSS';
+    bh.innerHTML=!chiuso&&modoCodice==='html'?'&lt;/&gt; Torna alla classifica':'&lt;/&gt; Mostra l\'HTML';
+  };
   ta.oninput=applica;
   ta.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();const a=ta.selectionStart;ta.setRangeText('  ',a,ta.selectionEnd,'end');applica()}};
-  $('#cssReset').onclick=()=>{ta.value=CSS_BASE;applica()};
-  btn.onclick=()=>{const apri=box.hidden;box.hidden=!apri;lb.hidden=apri;btn.innerHTML=apri?'&lt;/&gt; Torna alla classifica':'&lt;/&gt; Mostra il codice';if(apri)ta.focus()};
+  $('#cssReset').onclick=()=>{ta.value=base();applica()};
+  bc.onclick=()=>mostra('css');bh.onclick=()=>mostra('html');
 }
 function showBoard(){
   hudOff();S=null;
   document.body.classList.add('lim');
   main.innerHTML=`<section class="board"><header><h1>Classifica Robot e Magazzini</h1><p class="count"><b id="lbN">0</b>tecnici hanno riprogrammato il robot</p></header>
-    <div class="btop"><div class="codebox" id="codebox" hidden><div class="codehead"><b>Il codice CSS della classifica</b><span>Modifica una riga: la pagina cambia subito</span></div><textarea id="css" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Codice CSS della classifica"></textarea><div class="codebar"><span class="dim">Prova: <code>red</code> · <code>orange</code> · <code>hotpink</code> · <code>#00e5ff</code></span><button class="sec" id="cssReset">Ripristina</button></div></div><div class="lbbox" id="lbbox"><ol id="lb"></ol><p id="lbState" class="dim" aria-live="polite"></p></div><div class="tots" id="tots"></div></div>
+    <div class="btop"><div class="codebox" id="codebox" hidden><div class="codehead"><b id="codeTitle">Il codice CSS</b><span>Modifica una riga: la pagina cambia subito</span></div><textarea id="css" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Codice CSS della classifica"></textarea><div class="codebar"><span class="dim" id="codeHint"></span><button class="sec" id="cssReset">Ripristina</button></div></div><div class="lbbox" id="lbbox"><ol id="lb"></ol><p id="lbState" class="dim" aria-live="polite"></p></div><div class="tots" id="tots"></div></div>
     <div class="awards" id="awards"></div>
-    <p class="dim foot"><button class="codebtn" id="codeBtn">&lt;/&gt; Mostra il codice</button> Si aggiorna da sola ogni 5 secondi. <a href="#">Torna al gioco</a></p></section>`;
+    <p class="dim foot"><button class="codebtn" id="codeBtn">&lt;/&gt; Mostra il CSS</button><button class="codebtn" id="htmlBtn">&lt;/&gt; Mostra l'HTML</button> Si aggiorna da sola ogni 5 secondi. <a href="#">Torna al gioco</a></p></section>`;
   const st=$('#lbState');
   if(!URL_C){st.textContent='Classifica non ancora collegata: inserisci l\'indirizzo dell\'Apps Script nel file config.js.';return}
   st.textContent='Collegamento alla classifica...';
