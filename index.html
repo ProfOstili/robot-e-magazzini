@@ -290,6 +290,10 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 .aw.none{border-left-color:var(--line);opacity:.6}
 .aw.none .chi{font-weight:400;color:var(--dim)}
 .segreto{position:fixed;right:0;bottom:0;width:44px;height:44px;padding:0;min-height:0;border:0;border-radius:0;background:transparent;opacity:0;cursor:default;z-index:30}
+.lock{min-height:70vh;display:grid;place-items:center}
+.lock form{width:min(440px,100%);display:grid;gap:8px}
+.lock h1{font-size:clamp(28px,4vw,40px);color:var(--green)}
+.lock p{margin:0}
 .pwbox{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(2,10,6,.8);padding:16px}
 .pwbox form{width:min(420px,100%);display:grid;gap:8px}
 .board .foot{margin:0;font-size:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -368,12 +372,26 @@ document.addEventListener('keydown',e=>{if(!$('#pwbox').hidden){if(e.key==='Esca
   pb.onclick=e=>{if(e.target===pb)pb.hidden=true};
   $('#pwf').onsubmit=async e=>{e.preventDefault();
     let ok=false;
-    try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('#pwi').value));ok=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')==='9547b83f0037c51274561521a36379e707adfff756f6b2bb77985ca2bfba0a5e'}catch(err){}
-    if(ok){pb.hidden=true;if(location.hash==='#console')route();else location.hash='#console'}else{$('#pwm').textContent='Password sbagliata.';$('#pwi').select()}};}
+    ok=await passwordGiusta($('#pwi').value);
+    if(ok){pb.hidden=true;sblocca();if(location.hash==='#console')route();else location.hash='#console'}else{$('#pwm').textContent='Password sbagliata.';$('#pwi').select()}};}
 function clearScreen(){document.body.classList.remove('lim','gioco');{const lc=document.getElementById('livecss');if(lc)lc.textContent=''}keyHandler=null;if(lbUnsub){lbUnsub();lbUnsub=null}if(S)S.running=false}
 const TITOLO=document.title;
+/* classifica e console: visibili solo dopo la password docente (vale finché la scheda resta aperta) */
+async function passwordGiusta(v){try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(v)));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')==='9547b83f0037c51274561521a36379e707adfff756f6b2bb77985ca2bfba0a5e'}catch(e){return false}}
+let sbloccato=false;try{sbloccato=sessionStorage.getItem('rem_docente')==='1'}catch(e){}
+function sblocca(){sbloccato=true;try{sessionStorage.setItem('rem_docente','1')}catch(e){}}
+function showLock(cosa){
+  hudOff();S=null;
+  main.innerHTML=`<section class="lock"><form id="lockf" class="card"><h1>${cosa==='#classifica'?'Classifica':'Console docente'}</h1><p class="dim">Pagina riservata al docente.</p>
+    <label for="lockpw" class="lbl">Password</label><input id="lockpw" type="password" autocomplete="off"><p id="lockm" class="fb bad" aria-live="polite"></p>
+    <div class="row"><button>Entra</button><a href="#" class="dim" style="align-self:center">Torna al gioco</a></div></form></section>`;
+  $('#lockpw').focus();
+  $('#lockf').onsubmit=async e=>{e.preventDefault();
+    if(await passwordGiusta($('#lockpw').value)){sblocca();route()}else{$('#lockm').textContent='Password sbagliata.';$('#lockpw').select()}};
+}
 function route(){clearScreen();const h=location.hash;
   document.title=h==='#classifica'?'Classifica ReM':h==='#console'?'Console - ReM':TITOLO;
+  if((h==='#classifica'||h==='#console')&&!sbloccato)return showLock(h);
   if(h==='#classifica')showBoard();else if(h==='#console')showConsole();else showHome()}
 window.addEventListener('hashchange',route);
 function hudOn(){hud.hidden=false;updHud();clearInterval(hudTimer);hudTimer=setInterval(updHud,500)}
