@@ -9,6 +9,10 @@
  * La console docente (index.html#console) può archiviare e azzerare la classifica:
  * i risultati non vengono cancellati ma spostati nel foglio "Archivio".
  * Può anche bloccare e riaprire il gioco per tutti i PC.
+ *
+ * AZZERAMENTO NOTTURNO: dall'editor di Apps Script esegui UNA VOLTA la funzione
+ * installaAzzeramentoNotturno (menu in alto, poi "Esegui"). Da quel momento ogni notte,
+ * tra mezzanotte e l'una, la classifica viene archiviata e azzerata da sola.
  */
 const NOME_FOGLIO = 'Classifica';
 const NOME_ARCHIVIO = 'Archivio';
@@ -38,17 +42,8 @@ function doPost(e) {
     if (d.azione === 'sblocca') { props.deleteProperty('BLOCCATO'); return risposta_({ ok: true }); }
 
     if (d.azione === 'azzera') {
-      const sh = classifica_();
-      const n = sh.getLastRow() - 1;
-      if (n > 0) {
-        const dati = sh.getRange(2, 1, n, INTESTAZIONE.length).getValues();
-        const gruppo = testo_(d.gruppo, 40) || 'Senza nome';
-        const ar = foglio_(NOME_ARCHIVIO, ['Gruppo'].concat(INTESTAZIONE));
-        ar.getRange(ar.getLastRow() + 1, 1, n, INTESTAZIONE.length + 1).setValues(dati.map(r => [gruppo].concat(r)));
-        sh.getRange(2, 1, n, sh.getMaxColumns()).clearContent();
-      }
-      props.deleteProperty('BLOCCATO');
-      return risposta_({ ok: true, archiviati: Math.max(0, n) });
+      const n = archiviaEAzzera_(testo_(d.gruppo, 40) || 'Senza nome');
+      return risposta_({ ok: true, archiviati: n });
     }
 
     const nome = testo_(d.nome, 18);
@@ -87,6 +82,41 @@ function doGet() {
     .sort((a, b) => b.punti - a.punti || a.tempo - b.tempo);
   const bloccato = PropertiesService.getScriptProperties().getProperty('BLOCCATO') === '1';
   return risposta_({ risultati: risultati, bloccato: bloccato });
+}
+
+// Sposta tutti i risultati nel foglio Archivio, svuota la classifica e riapre il gioco.
+function archiviaEAzzera_(gruppo) {
+  const sh = classifica_();
+  const n = Math.max(0, sh.getLastRow() - 1);
+  if (n > 0) {
+    const dati = sh.getRange(2, 1, n, INTESTAZIONE.length).getValues();
+    const ar = foglio_(NOME_ARCHIVIO, ['Gruppo'].concat(INTESTAZIONE));
+    ar.getRange(ar.getLastRow() + 1, 1, n, INTESTAZIONE.length + 1).setValues(dati.map(r => [gruppo].concat(r)));
+    sh.getRange(2, 1, n, sh.getMaxColumns()).clearContent();
+  }
+  PropertiesService.getScriptProperties().deleteProperty('BLOCCATO');
+  return n;
+}
+
+// Eseguita ogni notte dal trigger: archivia la classifica del giorno appena finito.
+function azzeramentoNotturno() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const ieri = new Date(Date.now() - 2 * 60 * 60 * 1000); // il giorno appena concluso
+    const data = Utilities.formatDate(ieri, Session.getScriptTimeZone(), 'dd/MM/yyyy');
+    archiviaEAzzera_('Automatico ' + data);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Da eseguire UNA VOLTA a mano: crea il trigger giornaliero di mezzanotte (senza doppioni).
+function installaAzzeramentoNotturno() {
+  ScriptApp.getProjectTriggers()
+    .filter(t => t.getHandlerFunction() === 'azzeramentoNotturno')
+    .forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('azzeramentoNotturno').timeBased().everyDays(1).atHour(0).create();
 }
 
 function risposta_(oggetto) {
