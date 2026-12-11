@@ -397,9 +397,10 @@ function route(){clearScreen();const h=location.hash;
   if(h==='#classifica')showBoard();else if(h==='#console')showConsole();else showHome()}
 window.addEventListener('hashchange',route);
 /* fine sessione: appena qualcuno completa il livello 6, il gioco si blocca per tutti gli altri */
+let giocoBloccato=false;
 async function vincitore(){
   if(!URL_C)return null;
-  try{const l=await leggiClassifica();return l.find(r=>r.livelli>=6)||null}catch(e){return null}
+  try{const l=await leggiClassifica();if(giocoBloccato)return {prof:true,id:'',nome:''};return l.find(r=>r.livelli>=6)||null}catch(e){return null}
 }
 function mostraFine(w,inGioco){
   if(document.getElementById('fineSess'))return;
@@ -407,10 +408,10 @@ function mostraFine(w,inGioco){
   keyHandler=null;
   const o=document.createElement('div');o.className='win fine';o.id='fineSess';
   o.innerHTML=`<div class="winbox" role="dialog" aria-label="Gioco finito"><p class="ok">GIOCO FINITO!</p>
-    <p style="font-size:20px"><b class="chi"></b> ha completato tutti e 6 i livelli e ha chiuso la sessione.</p>
+    <p style="font-size:20px">${w.prof?'Il prof ha chiuso la sessione: tempo scaduto!':'<b class="chi"></b> ha completato tutti e 6 i livelli e ha chiuso la sessione.'}</p>
     <p class="dim">${inGioco?'Il tuo risultato viene salvato in classifica così com\'è adesso.':'Aspetta che il prof faccia ripartire il gioco.'}</p>
     ${inGioco?'<button id="fineOk">Vedi il tuo risultato</button>':'<button id="fineOk" class="ghost">Ok</button>'}</div>`;
-  o.querySelector('.chi').textContent=w.nome;
+  if(!w.prof)o.querySelector('.chi').textContent=w.nome;
   document.body.appendChild(o);
   const b=o.querySelector('#fineOk');b.focus();
   b.onclick=()=>{o.remove();if(inGioco)showEnd()};
@@ -821,6 +822,7 @@ const URL_C=String(window.CLASSIFICA_URL||'').trim();
 async function leggiClassifica(){
   const r=await withTimeout(fetch(URL_C+(URL_C.includes('?')?'&':'?')+'t='+Date.now()),10000);
   const j=await r.json();
+  giocoBloccato=!!j.bloccato;
   return (j.risultati||[]).filter(x=>x&&x.nome!==''&&x.nome!=null).map(x=>({nome:String(x.nome),punti:+x.punti||0,tempo:+x.tempo||0,urti:+x.urti||0,blocchi:+x.blocchi||0,azioni:+x.azioni||0,aiuti:+x.aiuti||0,livelli:+x.livelli||0,esec:+x.esec||0,id:String(x.id||'')}))
     .sort((a,b)=>b.punti-a.punti||a.tempo-b.tempo);
 }
@@ -1001,7 +1003,11 @@ function showConsole(){
     <p id="pmsg" class="fb" aria-live="polite"></p>
     <div id="cx">
       <div class="card"><p class="lbl">Classifica attuale</p><p class="big"><b id="cN">…</b> tecnici registrati</p>
-        <p class="dim" style="margin:0">Quando un ragazzo completa il livello 6 il gioco si blocca per tutti: per riaprirlo, archivia e azzera. Azzerando, i risultati non si perdono: vengono spostati nel foglio <b>Archivio</b> del foglio Google, con il nome del gruppo.</p></div>
+        <p class="dim" style="margin:0">Quando un ragazzo completa il livello 6 il gioco si blocca per tutti: per riaprirlo, archivia e azzera (l'azzeramento riapre anche un gioco bloccato da te). Azzerando, i risultati non si perdono: vengono spostati nel foglio <b>Archivio</b> del foglio Google, con il nome del gruppo.</p></div>
+      <div class="card"><p class="lbl">Stato del gioco</p><p class="big" id="stato">…</p>
+        <p class="dim" style="margin:0 0 12px">Bloccando, entro pochi secondi su tutti i PC compare "Gioco finito" e i punteggi vengono salvati così come sono.</p>
+        <div class="row"><button id="bloccaB" class="danger">Blocca il gioco ora</button><button id="riapriB" class="ghost">Riapri il gioco</button></div>
+        <p id="bmsg" class="fb" aria-live="polite"></p></div>
       <form id="zf" class="card"><label for="grp" class="lbl">Nome del gruppo che ha appena giocato (facoltativo)</label>
         <input id="grp" maxlength="40" placeholder="Es. 3ª B Media Todi, 2 dicembre"><div class="row" style="margin-top:12px"><button class="danger" id="zb">Archivia e azzera la classifica</button></div>
         <p id="zmsg" class="fb" aria-live="polite"></p></form>
@@ -1009,7 +1015,17 @@ function showConsole(){
         <div class="lvgrid" id="lvgrid"></div></div>
       <p><a href="#classifica">Apri la classifica</a> · <a href="#">Torna al gioco</a></p>
     </div></section>`;
-  const conta=async()=>{try{const l=await leggiClassifica();$('#cN').textContent=l.length}catch(e){$('#cN').textContent='?'}};
+  const conta=async()=>{try{const l=await leggiClassifica();$('#cN').textContent=l.length;
+      const w=l.find(r=>r.livelli>=6),st=$('#stato');
+      st.textContent=giocoBloccato?'Bloccato dal prof':w?'Bloccato: '+w.nome+' ha completato il livello 6':'Aperto: si può giocare';
+      st.className='big '+(giocoBloccato||w?'minus':'plus')}catch(e){$('#cN').textContent='?'}};
+  const azione=async(az,msg)=>{const m=$('#bmsg');m.className='fb';m.textContent='Invio...';
+    try{const j=await postJSON({azione:az});if(j.ok){m.className='fb good';m.textContent=msg;conta()}else{m.className='fb bad';m.textContent='Il foglio non ha accettato il comando: aggiorna lo script (vedi istruzioni).'}}
+    catch(e){m.className='fb bad';m.textContent='Errore di collegamento: riprova tra poco.'}};
+  let armB=false;
+  $('#bloccaB').onclick=()=>{const b=$('#bloccaB');if(!armB){armB=true;b.textContent='Sicuro? Clicca ancora';setTimeout(()=>{armB=false;if(b.isConnected)b.textContent='Blocca il gioco ora'},4000);return}
+    armB=false;b.textContent='Blocca il gioco ora';azione('blocca','Gioco bloccato: entro pochi secondi si ferma su tutti i PC.')};
+  $('#riapriB').onclick=()=>azione('sblocca','Gioco riaperto: si può giocare di nuovo (se nessuno ha già completato il livello 6).');
   if(!URL_C){$('#pmsg').textContent='Classifica non collegata: manca l\'indirizzo in config.js.';$('#cx').hidden=true;return}
   conta();
   $('#lvgrid').innerHTML=LV.map((L,k)=>`<button class="lvb" data-lv="${k}"><b>${k+1}</b><span>${L.nome}</span></button>`).join('');

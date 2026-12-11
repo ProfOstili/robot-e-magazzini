@@ -8,6 +8,7 @@
  *
  * La console docente (index.html#console) può archiviare e azzerare la classifica:
  * i risultati non vengono cancellati ma spostati nel foglio "Archivio".
+ * Può anche bloccare e riaprire il gioco per tutti i PC.
  */
 const NOME_FOGLIO = 'Classifica';
 const NOME_ARCHIVIO = 'Archivio';
@@ -31,6 +32,10 @@ function doPost(e) {
   lock.waitLock(15000);
   try {
     const d = JSON.parse(e.postData.contents);
+    const props = PropertiesService.getScriptProperties();
+
+    if (d.azione === 'blocca') { props.setProperty('BLOCCATO', '1'); return risposta_({ ok: true }); }
+    if (d.azione === 'sblocca') { props.deleteProperty('BLOCCATO'); return risposta_({ ok: true }); }
 
     if (d.azione === 'azzera') {
       const sh = classifica_();
@@ -42,6 +47,7 @@ function doPost(e) {
         ar.getRange(ar.getLastRow() + 1, 1, n, INTESTAZIONE.length + 1).setValues(dati.map(r => [gruppo].concat(r)));
         sh.getRange(2, 1, n, sh.getMaxColumns()).clearContent();
       }
+      props.deleteProperty('BLOCCATO');
       return risposta_({ ok: true, archiviati: Math.max(0, n) });
     }
 
@@ -79,7 +85,8 @@ function doGet() {
     .map(r => ({ nome: String(r[1]).replace(/^'/, ''), punti: +r[2] || 0, tempo: +r[3] || 0, urti: +r[4] || 0,
                  blocchi: +r[5] || 0, azioni: +r[6] || 0, aiuti: +r[7] || 0, livelli: +r[8] || 0, esec: +r[9] || 0, id: String(r[10] || '') }))
     .sort((a, b) => b.punti - a.punti || a.tempo - b.tempo);
-  return risposta_({ risultati: risultati });
+  const bloccato = PropertiesService.getScriptProperties().getProperty('BLOCCATO') === '1';
+  return risposta_({ risultati: risultati, bloccato: bloccato });
 }
 
 function risposta_(oggetto) {
