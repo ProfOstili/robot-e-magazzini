@@ -294,6 +294,8 @@ main{max-width:1240px;margin:0 auto;padding-block:20px 40px}
 .lock form{width:min(440px,100%);display:grid;gap:8px}
 .lock h1{font-size:clamp(28px,4vw,40px);color:var(--green)}
 .lock p{margin:0}
+.win.fine{z-index:80}
+.win.fine .chi{color:var(--gold)}
 .pwbox{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(2,10,6,.8);padding:16px}
 .pwbox form{width:min(420px,100%);display:grid;gap:8px}
 .board .foot{margin:0;font-size:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -394,6 +396,32 @@ function route(){clearScreen();const h=location.hash;
   if((h==='#classifica'||h==='#console')&&!sbloccato)return showLock(h);
   if(h==='#classifica')showBoard();else if(h==='#console')showConsole();else showHome()}
 window.addEventListener('hashchange',route);
+/* fine sessione: appena qualcuno completa il livello 6, il gioco si blocca per tutti gli altri */
+async function vincitore(){
+  if(!URL_C)return null;
+  try{const l=await leggiClassifica();return l.find(r=>r.livelli>=6)||null}catch(e){return null}
+}
+function mostraFine(w,inGioco){
+  if(document.getElementById('fineSess'))return;
+  if(S){S.running=false;S.finito=true}
+  keyHandler=null;
+  const o=document.createElement('div');o.className='win fine';o.id='fineSess';
+  o.innerHTML=`<div class="winbox" role="dialog" aria-label="Gioco finito"><p class="ok">GIOCO FINITO!</p>
+    <p style="font-size:20px"><b class="chi"></b> ha completato tutti e 6 i livelli e ha chiuso la sessione.</p>
+    <p class="dim">${inGioco?'Il tuo risultato viene salvato in classifica così com\'è adesso.':'Aspetta che il prof faccia ripartire il gioco.'}</p>
+    ${inGioco?'<button id="fineOk">Vedi il tuo risultato</button>':'<button id="fineOk" class="ghost">Ok</button>'}</div>`;
+  o.querySelector('.chi').textContent=w.nome;
+  document.body.appendChild(o);
+  const b=o.querySelector('#fineOk');b.focus();
+  b.onclick=()=>{o.remove();if(inGioco)showEnd()};
+}
+setInterval(async()=>{
+  if(!S||S.docente||S.finito||!URL_C||(S.fatti||0)>=6||!document.getElementById('hud')||location.hash)return;
+  if(S.ultimoControllo&&Date.now()-S.ultimoControllo<9000)return;
+  S.ultimoControllo=Date.now();
+  const w=await vincitore();
+  if(w&&S&&!S.finito&&w.id!==S.id&&!$('.cert'))mostraFine(w,true);
+},3000);
 function hudOn(){hud.hidden=false;updHud();clearInterval(hudTimer);hudTimer=setInterval(updHud,500)}
 function hudOff(){hud.hidden=true;clearInterval(hudTimer)}
 function updHud(){
@@ -438,7 +466,10 @@ function showHome(){
       <g class="hbox" id="hbox" transform="translate(90 238) scale(1.6)">${BOX.replace('<svg viewBox="0 0 40 40" aria-hidden="true">','').replace('</svg>','')}</g>
     </svg></div>
   </section>`;
-  $('#f').onsubmit=e=>{e.preventDefault();const n=$('#nome').value.trim().slice(0,18);if(!n)return;S={nome:n,start:0,totale:0,liv:0,urti:0,fatti:0,fast:false,blocchi:0,azioni:0,aiuti:0,esec:0,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),coda:Promise.resolve()};showBoot()};
+  $('#f').onsubmit=async e=>{e.preventDefault();const n=$('#nome').value.trim().slice(0,18);if(!n)return;
+    const btn=$('#f button');btn.disabled=true;const w=await vincitore();btn.disabled=false;
+    if(w){mostraFine(w,false);return}
+    S={nome:n,start:0,totale:0,liv:0,urti:0,fatti:0,fast:false,blocchi:0,azioni:0,aiuti:0,esec:0,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),coda:Promise.resolve()};showBoot()};
   $('#nome').focus();
   animaRobot();
 }
@@ -970,7 +1001,7 @@ function showConsole(){
     <p id="pmsg" class="fb" aria-live="polite"></p>
     <div id="cx">
       <div class="card"><p class="lbl">Classifica attuale</p><p class="big"><b id="cN">…</b> tecnici registrati</p>
-        <p class="dim" style="margin:0">Azzerando, i risultati non si perdono: vengono spostati nel foglio <b>Archivio</b> del foglio Google, con il nome del gruppo.</p></div>
+        <p class="dim" style="margin:0">Quando un ragazzo completa il livello 6 il gioco si blocca per tutti: per riaprirlo, archivia e azzera. Azzerando, i risultati non si perdono: vengono spostati nel foglio <b>Archivio</b> del foglio Google, con il nome del gruppo.</p></div>
       <form id="zf" class="card"><label for="grp" class="lbl">Nome del gruppo che ha appena giocato (facoltativo)</label>
         <input id="grp" maxlength="40" placeholder="Es. 3ª B Media Todi, 2 dicembre"><div class="row" style="margin-top:12px"><button class="danger" id="zb">Archivia e azzera la classifica</button></div>
         <p id="zmsg" class="fb" aria-live="polite"></p></form>
